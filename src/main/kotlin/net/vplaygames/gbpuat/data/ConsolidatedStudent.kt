@@ -2,7 +2,7 @@ package net.vplaygames.gbpuat.data
 
 data class ConsolidatedStudent(
     // IFMS details
-    val studentId: Int,
+    override val id: String,
     val name: String,
     val batch: String,
     val course: String,
@@ -17,9 +17,8 @@ data class ConsolidatedStudent(
     val college: String? = null,
     val advisor: String? = null,
     val email: String? = null,
-    val phoneNo: Long? = null,
-    val img: String? = null
-) : Resource(studentId.toString()) {
+    val phoneNo: Long? = null
+) : Resource(id) {
     companion object {
         fun from(
             ifmsStudent: IfmsStudent,
@@ -27,7 +26,7 @@ data class ConsolidatedStudent(
             ccfStudent: CcfStudent? = null
         ): ConsolidatedStudent {
             return ConsolidatedStudent(
-                studentId = ifmsStudent.studentId,
+                id = ifmsStudent.studentId.toString(),
                 name = ifmsStudent.name,
                 batch = ifmsStudent.batch,
                 course = ifmsStudent.course,
@@ -35,10 +34,10 @@ data class ConsolidatedStudent(
                 exams = student.exams,
                 compartmentExams = student.compartmentExams,
                 ccfId = ccfStudent?.ccfId,
+                college = ccfStudent?.college,
                 advisor = ccfStudent?.advisor,
                 email = ccfStudent?.email,
-                phoneNo = ccfStudent?.phoneNo,
-                img = ccfStudent?.img
+                phoneNo = ccfStudent?.phoneNo
             )
         }
     }

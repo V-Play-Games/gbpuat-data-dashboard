@@ -29,3 +29,7 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+application {
+    mainClass.set("net.vplaygames.gbpuat.MainKt")
+}

@@ -1,33 +1,19 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     application
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.compose.compiler) apply false
 }
 
-group = "net.vplaygames"
-version = "1.0-SNAPSHOT"
-
-repositories {
-    mavenCentral()
-}
+evaluationDependsOn(":shared")
 
 dependencies {
-    // PDF Parsing
-    implementation(libs.pdfbox)
-
-    // JSON Serialization
-    implementation(libs.jackson.databind)
-    implementation(libs.jackson.module.kotlin)
-    implementation(libs.jackson.datatype.jsr310)
-
-    // String Utilities
-    implementation(libs.commons.text)
-
-    // Testing
-    testImplementation(kotlin("test"))
-}
-
-tasks.test {
-    useJUnitPlatform()
+    implementation(project(":shared"))
+    implementation(libs.kotlinx.serialization.json)
 }
 
 application {

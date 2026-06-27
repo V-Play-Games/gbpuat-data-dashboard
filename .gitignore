@@ -46,4 +46,4 @@ bin/
 
 .idea/
 /.data/
-    ZZ
+local.properties

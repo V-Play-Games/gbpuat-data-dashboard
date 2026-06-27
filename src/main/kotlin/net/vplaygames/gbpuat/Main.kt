@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
-import net.vplaygames.gbpuat.data.*
+import net.vplaygames.gbpuat.model.*
 import java.io.File
 
 fun main() {
@@ -118,18 +118,12 @@ fun main() {
     println("Total Consolidated Students: ${consolidatedStudents.size}")
     println(
         "Matched with CCF details: $matchedCcfCount (${
-            String.format(
-                "%.2f",
-                matchedCcfCount.toFloat() / ifmsStudents.size * 100
-            )
+            "%.2f".format(matchedCcfCount.toDouble() / consolidatedStudents.size.toDouble())
         }%)"
     )
     println(
         "Matched with Schedule details: $matchedScheduleCount (${
-            String.format(
-                "%.2f",
-                matchedScheduleCount.toFloat() / ifmsStudents.size * 100
-            )
+            "%.2f".format(matchedScheduleCount.toDouble() / consolidatedStudents.size.toDouble())
         }%)"
     )
 

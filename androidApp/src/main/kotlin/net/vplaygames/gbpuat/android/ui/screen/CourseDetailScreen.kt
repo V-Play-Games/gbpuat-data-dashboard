@@ -1,27 +1,30 @@
 package net.vplaygames.gbpuat.android.ui.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,17 +33,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.common.ErrorState
+import net.vplaygames.gbpuat.android.ui.components.common.GlassCard
 import net.vplaygames.gbpuat.android.ui.components.course.CourseExamItem
 import net.vplaygames.gbpuat.android.ui.components.course.CourseHeaderCard
+import net.vplaygames.gbpuat.android.ui.theme.FluidGradientBackground
+import net.vplaygames.gbpuat.android.ui.theme.GlowRed
 import net.vplaygames.gbpuat.model.Course
 import net.vplaygames.gbpuat.model.Exam
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CourseDetailScreen(
     courseId: String,
@@ -53,6 +60,10 @@ fun CourseDetailScreen(
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
+    val isDark = isSystemInDarkTheme()
+    val textPrimary = if (isDark) Color.White else Color.Black
+    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
+
     LaunchedEffect(courseId) {
         try {
             course = Repository.getCourseDetail(courseId)
@@ -64,76 +75,97 @@ fun CourseDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Course Information", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+    FluidGradientBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            modifier = Modifier.statusBarsPadding()
+        ) { paddingValues ->
+            when {
+                isLoading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = GlowRed)
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        }
-    ) { paddingValues ->
-        when {
-            isLoading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
                 }
-            }
 
-            error != null -> {
-                ErrorState(message = error!!, onRetry = onBack)
-            }
+                error != null -> {
+                    ErrorState(message = error!!, onRetry = onBack)
+                }
 
-            course != null -> {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        CourseHeaderCard(
-                            course = course!!,
-                            onNavigateToFaculty = onNavigateToFaculty
-                        )
-                    }
-
-                    item {
-                        Text(
-                            text = "Course Exams",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    if (exams.isEmpty()) {
-                        item {
-                            Card(
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                                modifier = Modifier.fillMaxWidth()
+                course != null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                    ) {
+                        // Floating Back Button Row (Top)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val buttonBg = if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.04f)
+                            IconButton(
+                                onClick = onBack,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(buttonBg)
                             ) {
-                                Text(
-                                    text = "No exams scheduled for this course.",
-                                    modifier = Modifier.padding(16.dp),
-                                    textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.bodyMedium
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = textPrimary
                                 )
                             }
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                text = "Course Info",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = textPrimary
+                            )
                         }
-                    } else {
-                        items(exams) { exam ->
-                            CourseExamItem(exam = exam, onClick = { onNavigateToExam(exam.id) })
+
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            item {
+                                CourseHeaderCard(
+                                    course = course!!,
+                                    onNavigateToFaculty = onNavigateToFaculty
+                                )
+                            }
+
+                            item {
+                                Text(
+                                    text = "Course Exams",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = GlowRed,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+
+                            if (exams.isEmpty()) {
+                                item {
+                                    GlassCard {
+                                        Text(
+                                            text = "No exams scheduled for this course.",
+                                            modifier = Modifier.padding(16.dp),
+                                            textAlign = TextAlign.Center,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = textMuted
+                                        )
+                                    }
+                                }
+                            } else {
+                                items(exams) { exam ->
+                                    CourseExamItem(exam = exam, onClick = { onNavigateToExam(exam.id) })
+                                }
+                            }
                         }
                     }
                 }
@@ -141,3 +173,4 @@ fun CourseDetailScreen(
         }
     }
 }
+

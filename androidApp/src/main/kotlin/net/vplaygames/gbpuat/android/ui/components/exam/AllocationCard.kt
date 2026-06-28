@@ -1,7 +1,9 @@
 package net.vplaygames.gbpuat.android.ui.components.exam
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import net.vplaygames.gbpuat.android.ui.components.common.GlassCard
 import net.vplaygames.gbpuat.android.ui.components.common.capitalizeCompat
+import net.vplaygames.gbpuat.android.ui.theme.GlowRed
 import net.vplaygames.gbpuat.model.Allocation
 
 @Composable
@@ -43,13 +45,12 @@ fun AllocationCard(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val totalStudents = allocation.studentIds.size + allocation.compartmentStudentIds.size
+    val isDark = isSystemInDarkTheme()
+    val textPrimary = if (isDark) Color.White else Color.Black
+    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
+    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    GlassCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -64,13 +65,13 @@ fun AllocationCard(
                     Text(
                         text = "Room",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
                     Text(
                         text = allocation.roomId,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = GlowRed,
                         modifier = Modifier.clickable { onNavigateToRoom(allocation.roomId) }
                     )
                 }
@@ -79,18 +80,19 @@ fun AllocationCard(
                     Text(
                         text = "Seated Students",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
                     Text(
                         text = totalStudents.toString(),
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimary
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider()
+            HorizontalDivider(color = dividerColor, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Invigilator info
@@ -101,14 +103,14 @@ fun AllocationCard(
                 Text(
                     text = "Invigilator: ",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.outline
+                    color = textMuted
                 )
                 Text(
                     text = allocation.invigilator.replace("faculty_dr_", "Dr. ").replace("_", " ")
                         .capitalizeCompat(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = GlowRed,
                     modifier = Modifier.clickable { onNavigateToFaculty(allocation.invigilator) }
                 )
             }
@@ -118,7 +120,14 @@ fun AllocationCard(
             // Expand button for student IDs
             OutlinedButton(
                 onClick = { isExpanded = !isExpanded },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = GlowRed
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.1f)
+                )
             ) {
                 Text(if (isExpanded) "Hide Student Seating List" else "View Student Seating List")
                 Spacer(modifier = Modifier.width(8.dp))
@@ -140,7 +149,7 @@ fun AllocationCard(
                             text = "Regular Candidates (${allocation.studentIds.size})",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = if (isDark) Color(0xFFFCA5A5) else Color(0xFFEF4444),
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                         StudentIdGrid(
@@ -169,3 +178,4 @@ fun AllocationCard(
         }
     }
 }
+

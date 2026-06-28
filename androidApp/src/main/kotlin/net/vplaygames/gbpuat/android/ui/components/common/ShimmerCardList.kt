@@ -1,6 +1,11 @@
 package net.vplaygames.gbpuat.android.ui.components.common
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,17 +15,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlass
+import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlassLight
 
 @Composable
 fun ShimmerCardList(count: Int = 5) {
+    val isDark = isSystemInDarkTheme()
+    val bg = if (isDark) SurfaceGlass else SurfaceGlassLight
+    val borderStroke = BorderStroke(
+        1.dp,
+        if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -28,11 +40,12 @@ fun ShimmerCardList(count: Int = 5) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         repeat(count) {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                modifier = Modifier.fillMaxWidth()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(bg)
+                    .border(borderStroke, RoundedCornerShape(20.dp))
             ) {
                 Row(
                     modifier = Modifier
@@ -65,3 +78,4 @@ fun ShimmerCardList(count: Int = 5) {
         }
     }
 }
+

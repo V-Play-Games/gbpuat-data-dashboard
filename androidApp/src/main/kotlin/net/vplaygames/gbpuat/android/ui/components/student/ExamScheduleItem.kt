@@ -1,8 +1,9 @@
 package net.vplaygames.gbpuat.android.ui.components.student
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import net.vplaygames.gbpuat.android.ui.components.common.GlassCard
+import net.vplaygames.gbpuat.android.ui.theme.GlowRed
 import net.vplaygames.gbpuat.api.ExamAllocationDetail
 
 @Composable
@@ -33,27 +34,22 @@ fun ExamScheduleItem(
     onNavigateToRoom: (String) -> Unit,
     onNavigateToFaculty: (String) -> Unit
 ) {
-    val cardColor = if (allocation.isCompartment) {
-        // Warning Amber Color Container for compartment
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f)
+    val isDark = isSystemInDarkTheme()
+    val isComp = allocation.isCompartment
+
+    val textPrimary = if (isDark) Color.White else Color.Black
+    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
+    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
+
+    val modifier = if (isComp) {
+        Modifier.border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(20.dp))
     } else {
-        MaterialTheme.colorScheme.surface
+        Modifier
     }
 
-    val borderStroke = if (allocation.isCompartment) {
-        BorderStroke(2.dp, Color(0xFFF59E0B)) // Amber border
-    } else {
-        null
-    }
-
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-        border = borderStroke,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onNavigateToExam(allocation.examId) }
+    GlassCard(
+        modifier = modifier,
+        onClick = { onNavigateToExam(allocation.examId) }
     ) {
         Column(
             modifier = Modifier
@@ -69,19 +65,20 @@ fun ExamScheduleItem(
                     text = allocation.courseId,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = GlowRed
                 )
-                if (allocation.isCompartment) {
+                if (isComp) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF59E0B))
+                            .background(Color(0xFFF59E0B).copy(alpha = 0.15f))
+                            .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = "COMPARTMENT",
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
+                            color = Color(0xFFF59E0B),
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -89,7 +86,7 @@ fun ExamScheduleItem(
                     Text(
                         text = "Regular",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
                 }
             }
@@ -97,10 +94,11 @@ fun ExamScheduleItem(
             Text(
                 text = allocation.courseName,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                color = textPrimary
             )
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider()
+            HorizontalDivider(color = dividerColor, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
@@ -111,35 +109,46 @@ fun ExamScheduleItem(
                     Text(
                         "Date & Time",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         allocation.date,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimary
                     )
-                    Text(allocation.slot.name, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        allocation.slot.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = textMuted
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Room & Building",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = allocation.roomName,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = GlowRed,
                         modifier = Modifier.clickable { onNavigateToRoom(allocation.roomId) }
                     )
-                    Text(allocation.building, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        allocation.building,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = textMuted
+                    )
                 }
             }
 
             val invName = allocation.invigilatorName
             if (invName != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -147,13 +156,13 @@ fun ExamScheduleItem(
                     Text(
                         text = "Invigilator: ",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = textMuted
                     )
                     Text(
                         text = invName,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = GlowRed,
                         modifier = Modifier.clickable {
                             onNavigateToFaculty(
                                 allocation.invigilatorId ?: ""
@@ -165,3 +174,4 @@ fun ExamScheduleItem(
         }
     }
 }
+

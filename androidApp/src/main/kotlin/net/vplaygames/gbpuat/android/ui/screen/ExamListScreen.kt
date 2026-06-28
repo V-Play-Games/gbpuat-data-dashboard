@@ -1,5 +1,6 @@
 package net.vplaygames.gbpuat.android.ui.screen
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
@@ -29,6 +31,7 @@ import net.vplaygames.gbpuat.android.ui.components.common.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.common.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.common.ShimmerCardList
 import net.vplaygames.gbpuat.android.ui.components.exam.ExamRow
+import net.vplaygames.gbpuat.android.ui.theme.FluidGradientBackground
 import net.vplaygames.gbpuat.model.Exam
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +46,7 @@ fun ExamListScreen(
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
+    val isDark = isSystemInDarkTheme()
     val semOptions = listOf("I Sem", "II Sem")
 
     LaunchedEffect(selectedSem, selectedDate) {
@@ -61,68 +65,73 @@ fun ExamListScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Academic Exams", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+    FluidGradientBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Academic Exams", fontWeight = FontWeight.Bold) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = if (isDark) Color.White else Color.Black
+                    )
                 )
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // Semester Filter Chips
-            Text(
-                text = "Semester Filter",
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.primary
-            )
-            FilterChipRow(
-                items = semOptions,
-                selectedItem = selectedSem,
-                onItemSelected = { selectedSem = it },
-                labelMapper = { it },
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // Semester Filter Chips
+                Text(
+                    text = "Semester Filter",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626)
+                )
+                FilterChipRow(
+                    items = semOptions,
+                    selectedItem = selectedSem,
+                    onItemSelected = { selectedSem = it },
+                    labelMapper = { it },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
 
-            when {
-                isLoading && exams.isEmpty() -> {
-                    ShimmerCardList(count = 5)
-                }
-
-                error != null -> {
-                    ErrorState(message = error!!) {
-                        // Retry
-                        val currentSem = selectedSem
-                        selectedSem = null
-                        selectedSem = currentSem
+                when {
+                    isLoading && exams.isEmpty() -> {
+                        ShimmerCardList(count = 5)
                     }
-                }
 
-                exams.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("No exams scheduled.", color = MaterialTheme.colorScheme.outline)
+                    error != null -> {
+                        ErrorState(message = error!!) {
+                            val currentSem = selectedSem
+                            selectedSem = null
+                            selectedSem = currentSem
+                        }
                     }
-                }
 
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(exams) { exam ->
-                            ExamRow(exam = exam, onClick = { onExamClick(exam.id) })
+                    exams.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No exams scheduled.", 
+                                color = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
+                            )
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(exams) { exam ->
+                                ExamRow(exam = exam, onClick = { onExamClick(exam.id) })
+                            }
                         }
                     }
                 }
@@ -130,3 +139,4 @@ fun ExamListScreen(
         }
     }
 }
+

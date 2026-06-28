@@ -1,23 +1,16 @@
 package net.vplaygames.gbpuat.android.ui.screen
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,15 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.common.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.common.FilterChipRow
+import net.vplaygames.gbpuat.android.ui.components.common.FluidSearchField
 import net.vplaygames.gbpuat.android.ui.components.common.ShimmerCardList
 import net.vplaygames.gbpuat.android.ui.components.common.capitalizeCompat
 import net.vplaygames.gbpuat.android.ui.components.search.SearchResultCard
+import net.vplaygames.gbpuat.android.ui.theme.FluidGradientBackground
 import net.vplaygames.gbpuat.search.SearchResult
 import net.vplaygames.gbpuat.search.SearchResultType
 import kotlin.time.Duration.Companion.milliseconds
@@ -54,6 +50,8 @@ fun GlobalSearchScreen(
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searchResults by remember { mutableStateOf(emptyList<SearchResult>()) }
+
+    val isDark = isSystemInDarkTheme()
 
     // Debounced search logic
     LaunchedEffect(query, selectedType) {
@@ -77,92 +75,82 @@ fun GlobalSearchScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("GBPUAT Portal", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+    FluidGradientBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("GBPUAT Portal", fontWeight = FontWeight.Bold) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = if (isDark) Color.White else Color.Black
+                    )
                 )
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // Search Input
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text("Search Students, Exams, Rooms, Faculty...") },
-                leadingIcon = { Icon(Icons.Default.Search, "Search") },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, "Clear")
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // Frosted Pill Search Input
+                FluidSearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = "Search Students, Exams, Rooms, Faculty...",
+                    modifier = Modifier.padding(16.dp)
+                )
+
+                // Filter Chips
+                FilterChipRow(
+                    items = SearchResultType.entries,
+                    selectedItem = selectedType,
+                    onItemSelected = { selectedType = it },
+                    labelMapper = { it.name.lowercase().capitalizeCompat() },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                // Content Area
+                when {
+                    isLoading -> {
+                        ShimmerCardList(count = 5)
+                    }
+
+                    error != null -> {
+                        ErrorState(message = error!!) {
+                            val currentQuery = query
+                            query = ""
+                            query = currentQuery
                         }
                     }
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                shape = RoundedCornerShape(12.dp)
-            )
 
-            // Filter Chips
-            FilterChipRow(
-                items = SearchResultType.entries,
-                selectedItem = selectedType,
-                onItemSelected = { selectedType = it },
-                labelMapper = { it.name.lowercase().capitalizeCompat() },
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            // Content Area
-            when {
-                isLoading -> {
-                    ShimmerCardList(count = 5)
-                }
-
-                error != null -> {
-                    ErrorState(message = error!!) {
-                        // Force recomposition / retry
-                        val currentQuery = query
-                        query = ""
-                        query = currentQuery
-                    }
-                }
-
-                searchResults.isEmpty() -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (query.isBlank()) "Type to start searching" else "No results found",
-                            color = MaterialTheme.colorScheme.outline,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(searchResults) { result ->
-                            SearchResultCard(
-                                result = result,
-                                onClick = { onNavigateToDetail(result.type, result.id) }
+                    searchResults.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (query.isBlank()) "Type to start searching" else "No results found",
+                                color = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280),
+                                style = MaterialTheme.typography.bodyLarge
                             )
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(searchResults) { result ->
+                                SearchResultCard(
+                                    result = result,
+                                    onClick = { onNavigateToDetail(result.type, result.id) }
+                                )
+                            }
                         }
                     }
                 }
@@ -170,3 +158,4 @@ fun GlobalSearchScreen(
         }
     }
 }
+

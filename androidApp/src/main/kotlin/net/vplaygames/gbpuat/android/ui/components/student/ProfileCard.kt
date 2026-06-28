@@ -76,13 +76,13 @@ fun ProfileCard(student: ConsolidatedStudent) {
         Spacer(modifier = Modifier.height(32.dp))
 
         // Details list layout sits openly on the background
-        ProfileDetailRow(label = "Course", value = student.course)
-        ProfileDetailRow(label = "Semester", value = student.lastSem)
-        ProfileDetailRow(label = "College Code", value = student.college ?: "N/A")
-        ProfileDetailRow(label = "Advisor", value = student.advisor ?: "N/A")
-        ProfileDetailRow(label = "CCF ID", value = student.ccfId ?: "N/A")
-        ProfileDetailRow(label = "Email", value = student.email ?: "N/A")
-        ProfileDetailRow(label = "Phone", value = student.phoneNo?.toString() ?: "N/A")
+        StudentDetailRow(label = "Course", value = student.course)
+        StudentDetailRow(label = "Semester", value = student.lastSem)
+        StudentDetailRow(label = "College Code", value = student.college ?: "N/A")
+        StudentDetailRow(label = "Advisor", value = student.advisor ?: "N/A")
+        StudentDetailRow(label = "CCF ID", value = student.ccfId ?: "N/A")
+        StudentDetailRow(label = "Email", value = student.email ?: "N/A")
+        StudentDetailRow(label = "Phone", value = student.phoneNo?.toString() ?: "N/A")
     }
 }
 

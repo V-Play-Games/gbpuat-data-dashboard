@@ -53,7 +53,7 @@ fun CourseHeaderCard(
         HorizontalDivider(color = dividerColor, thickness = 1.dp)
         Spacer(modifier = Modifier.height(16.dp))
 
-        ProfileDetailRow(
+        CourseDetailRow(
             label = "College",
             value = course.collegeId.replace("college_of_", "").replace("_", " ").uppercase()
         )
@@ -77,7 +77,7 @@ fun CourseHeaderCard(
                 modifier = Modifier.clickable { onNavigateToFaculty(course.facultyId) }
             )
         }
-        ProfileDetailRow(
+        CourseDetailRow(
             label = "Total Students",
             value = course.studentCount.toString()
         )

@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ProfileDetailRow(label: String, value: String) {
+fun CourseDetailRow(label: String, value: String) {
     val isDark = isSystemInDarkTheme()
     val textPrimary = if (isDark) Color.White else Color.Black
     val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
@@ -43,4 +43,3 @@ fun ProfileDetailRow(label: String, value: String) {
         )
     }
 }
-

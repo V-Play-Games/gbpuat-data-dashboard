@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.ui.theme.GlowRed
 
 @Composable
-fun ProfileDetailRow(label: String, value: String) {
+fun StudentDetailRow(label: String, value: String) {
     val isDark = isSystemInDarkTheme()
     val labelColor = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626)
     val valueColor = if (isDark) Color.White else Color.Black
@@ -67,4 +67,3 @@ fun ProfileDetailRow(label: String, value: String) {
         HorizontalDivider(color = dividerColor, thickness = 1.dp)
     }
 }
-

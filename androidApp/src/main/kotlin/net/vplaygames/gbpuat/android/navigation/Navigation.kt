@@ -5,9 +5,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
 import net.vplaygames.gbpuat.android.ui.search.GlobalSearchScreen
 import net.vplaygames.gbpuat.android.ui.student.StudentDetailScreen
 import net.vplaygames.gbpuat.android.ui.student.StudentListScreen
@@ -23,242 +24,241 @@ import net.vplaygames.gbpuat.android.ui.department.DepartmentDetailScreen
 import net.vplaygames.gbpuat.android.ui.department.DepartmentListScreen
 import net.vplaygames.gbpuat.android.ui.college.CollegeDetailScreen
 import net.vplaygames.gbpuat.android.ui.college.CollegeListScreen
+import net.vplaygames.gbpuat.search.SearchResultType
 
-sealed class Screen(val route: String) {
-    object Search : Screen("search")
-    
-    object Students : Screen("students")
-    object StudentDetail : Screen("students/{id}") {
-        fun createRoute(id: String) = "students/$id"
-    }
-    
-    object Exams : Screen("exams")
-    object ExamDetail : Screen("exams/{id}") {
-        fun createRoute(id: String) = "exams/$id"
-    }
-    
-    object Faculty : Screen("faculty")
-    object FacultyDetail : Screen("faculty/{id}") {
-        fun createRoute(id: String) = "faculty/$id"
-    }
-    
-    object Rooms : Screen("rooms")
-    object RoomDetail : Screen("rooms/{id}") {
-        fun createRoute(id: String) = "rooms/$id"
-    }
-    
-    object Courses : Screen("courses")
-    object CourseDetail : Screen("courses/{id}") {
-        fun createRoute(id: String) = "courses/$id"
-    }
-    
-    object Departments : Screen("departments")
-    object DepartmentDetail : Screen("departments/{id}") {
-        fun createRoute(id: String) = "departments/$id"
-    }
-    
-    object Colleges : Screen("colleges")
-    object CollegeDetail : Screen("colleges/{id}") {
-        fun createRoute(id: String) = "colleges/$id"
-    }
+@Serializable
+sealed interface ScreenKey : NavKey {
+    @Serializable
+    data object Search : ScreenKey
+
+    @Serializable
+    data object Students : ScreenKey
+
+    @Serializable
+    data class StudentDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Exams : ScreenKey
+
+    @Serializable
+    data class ExamDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Faculty : ScreenKey
+
+    @Serializable
+    data class FacultyDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Rooms : ScreenKey
+
+    @Serializable
+    data class RoomDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Courses : ScreenKey
+
+    @Serializable
+    data class CourseDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Departments : ScreenKey
+
+    @Serializable
+    data class DepartmentDetail(val id: String) : ScreenKey
+
+    @Serializable
+    data object Colleges : ScreenKey
+
+    @Serializable
+    data class CollegeDetail(val id: String) : ScreenKey
 }
 
-enum class NavigationTab(val route: String, val icon: ImageVector, val label: String) {
-    SEARCH(Screen.Search.route, Icons.Default.Search, "Search"),
-    STUDENTS(Screen.Students.route, Icons.Default.People, "Students"),
-    EXAMS(Screen.Exams.route, Icons.Default.Event, "Exams"),
-    FACULTY(Screen.Faculty.route, Icons.Default.Person, "Faculty"),
-    COLLEGES(Screen.Colleges.route, Icons.Default.Domain, "Colleges")
+enum class NavigationTab(val key: ScreenKey, val icon: ImageVector, val label: String) {
+    SEARCH(ScreenKey.Search, Icons.Default.Search, "Search"),
+    STUDENTS(ScreenKey.Students, Icons.Default.People, "Students"),
+    EXAMS(ScreenKey.Exams, Icons.Default.Event, "Exams"),
+    FACULTY(ScreenKey.Faculty, Icons.Default.Person, "Faculty"),
+    COLLEGES(ScreenKey.Colleges, Icons.Default.Domain, "Colleges")
 }
 
 @Composable
-fun AppNavigation(navController: NavHostController) {
-    NavHost(
-        navController = navController,
-        startDestination = Screen.Search.route
-    ) {
-        // Search
-        composable(Screen.Search.route) {
-            GlobalSearchScreen(
-                onNavigateToDetail = { type, id ->
-                    val route = when (type) {
-                        net.vplaygames.gbpuat.search.SearchResultType.STUDENT -> Screen.StudentDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.EXAM -> Screen.ExamDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.FACULTY -> Screen.FacultyDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.ROOM -> Screen.RoomDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.COURSE -> Screen.CourseDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.DEPARTMENT -> Screen.DepartmentDetail.createRoute(id)
-                        net.vplaygames.gbpuat.search.SearchResultType.COLLEGE -> Screen.CollegeDetail.createRoute(id)
+fun AppNavigation(
+    backStack: MutableList<NavKey>,
+    onBack: () -> Unit
+) {
+    NavDisplay(
+        backStack = backStack,
+        onBack = onBack,
+        entryProvider = entryProvider {
+            entry<ScreenKey.Search> {
+                GlobalSearchScreen(
+                    onNavigateToDetail = { type, id ->
+                        val key = when (type) {
+                            SearchResultType.STUDENT -> ScreenKey.StudentDetail(id)
+                            SearchResultType.EXAM -> ScreenKey.ExamDetail(id)
+                            SearchResultType.FACULTY -> ScreenKey.FacultyDetail(id)
+                            SearchResultType.ROOM -> ScreenKey.RoomDetail(id)
+                            SearchResultType.COURSE -> ScreenKey.CourseDetail(id)
+                            SearchResultType.DEPARTMENT -> ScreenKey.DepartmentDetail(id)
+                            SearchResultType.COLLEGE -> ScreenKey.CollegeDetail(id)
+                        }
+                        backStack.add(key)
                     }
-                    navController.navigate(route)
-                }
-            )
-        }
+                )
+            }
 
-        // Students
-        composable(Screen.Students.route) {
-            StudentListScreen(
-                onStudentClick = { id ->
-                    navController.navigate(Screen.StudentDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.StudentDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            StudentDetailScreen(
-                studentId = id,
-                onNavigateToExam = { examId ->
-                    navController.navigate(Screen.ExamDetail.createRoute(examId))
-                },
-                onNavigateToRoom = { roomId ->
-                    navController.navigate(Screen.RoomDetail.createRoute(roomId))
-                },
-                onNavigateToFaculty = { facultyId ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(facultyId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Students> {
+                StudentListScreen(
+                    onStudentClick = { id ->
+                        backStack.add(ScreenKey.StudentDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.StudentDetail> { key ->
+                StudentDetailScreen(
+                    studentId = key.id,
+                    onNavigateToExam = { examId ->
+                        backStack.add(ScreenKey.ExamDetail(examId))
+                    },
+                    onNavigateToRoom = { roomId ->
+                        backStack.add(ScreenKey.RoomDetail(roomId))
+                    },
+                    onNavigateToFaculty = { facultyId ->
+                        backStack.add(ScreenKey.FacultyDetail(facultyId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Exams
-        composable(Screen.Exams.route) {
-            ExamListScreen(
-                onExamClick = { id ->
-                    navController.navigate(Screen.ExamDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.ExamDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            ExamDetailScreen(
-                examId = id,
-                onNavigateToCourse = { courseId ->
-                    navController.navigate(Screen.CourseDetail.createRoute(courseId))
-                },
-                onNavigateToRoom = { roomId ->
-                    navController.navigate(Screen.RoomDetail.createRoute(roomId))
-                },
-                onNavigateToFaculty = { facultyId ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(facultyId))
-                },
-                onNavigateToStudent = { studentId ->
-                    navController.navigate(Screen.StudentDetail.createRoute(studentId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Exams> {
+                ExamListScreen(
+                    onExamClick = { id ->
+                        backStack.add(ScreenKey.ExamDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.ExamDetail> { key ->
+                ExamDetailScreen(
+                    examId = key.id,
+                    onNavigateToCourse = { courseId ->
+                        backStack.add(ScreenKey.CourseDetail(courseId))
+                    },
+                    onNavigateToRoom = { roomId ->
+                        backStack.add(ScreenKey.RoomDetail(roomId))
+                    },
+                    onNavigateToFaculty = { facultyId ->
+                        backStack.add(ScreenKey.FacultyDetail(facultyId))
+                    },
+                    onNavigateToStudent = { studentId ->
+                        backStack.add(ScreenKey.StudentDetail(studentId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Faculty
-        composable(Screen.Faculty.route) {
-            FacultyListScreen(
-                onFacultyClick = { id ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.FacultyDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            FacultyDetailScreen(
-                facultyId = id,
-                onNavigateToDepartment = { deptId ->
-                    navController.navigate(Screen.DepartmentDetail.createRoute(deptId))
-                },
-                onNavigateToExam = { examId ->
-                    navController.navigate(Screen.ExamDetail.createRoute(examId))
-                },
-                onNavigateToRoom = { roomId ->
-                    navController.navigate(Screen.RoomDetail.createRoute(roomId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Faculty> {
+                FacultyListScreen(
+                    onFacultyClick = { id ->
+                        backStack.add(ScreenKey.FacultyDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.FacultyDetail> { key ->
+                FacultyDetailScreen(
+                    facultyId = key.id,
+                    onNavigateToDepartment = { deptId ->
+                        backStack.add(ScreenKey.DepartmentDetail(deptId))
+                    },
+                    onNavigateToExam = { examId ->
+                        backStack.add(ScreenKey.ExamDetail(examId))
+                    },
+                    onNavigateToRoom = { roomId ->
+                        backStack.add(ScreenKey.RoomDetail(roomId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Rooms
-        composable(Screen.Rooms.route) {
-            RoomListScreen(
-                onRoomClick = { id ->
-                    navController.navigate(Screen.RoomDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.RoomDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            RoomDetailScreen(
-                roomId = id,
-                onNavigateToExam = { examId ->
-                    navController.navigate(Screen.ExamDetail.createRoute(examId))
-                },
-                onNavigateToCourse = { courseId ->
-                    navController.navigate(Screen.CourseDetail.createRoute(courseId))
-                },
-                onNavigateToFaculty = { facultyId ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(facultyId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Rooms> {
+                RoomListScreen(
+                    onRoomClick = { id ->
+                        backStack.add(ScreenKey.RoomDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.RoomDetail> { key ->
+                RoomDetailScreen(
+                    roomId = key.id,
+                    onNavigateToExam = { examId ->
+                        backStack.add(ScreenKey.ExamDetail(examId))
+                    },
+                    onNavigateToCourse = { courseId ->
+                        backStack.add(ScreenKey.CourseDetail(courseId))
+                    },
+                    onNavigateToFaculty = { facultyId ->
+                        backStack.add(ScreenKey.FacultyDetail(facultyId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Courses
-        composable(Screen.Courses.route) {
-            CourseListScreen(
-                onCourseClick = { id ->
-                    navController.navigate(Screen.CourseDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.CourseDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            CourseDetailScreen(
-                courseId = id,
-                onNavigateToCollege = { collegeId ->
-                    navController.navigate(Screen.CollegeDetail.createRoute(collegeId))
-                },
-                onNavigateToFaculty = { facultyId ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(facultyId))
-                },
-                onNavigateToExam = { examId ->
-                    navController.navigate(Screen.ExamDetail.createRoute(examId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Courses> {
+                CourseListScreen(
+                    onCourseClick = { id ->
+                        backStack.add(ScreenKey.CourseDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.CourseDetail> { key ->
+                CourseDetailScreen(
+                    courseId = key.id,
+                    onNavigateToCollege = { collegeId ->
+                        backStack.add(ScreenKey.CollegeDetail(collegeId))
+                    },
+                    onNavigateToFaculty = { facultyId ->
+                        backStack.add(ScreenKey.FacultyDetail(facultyId))
+                    },
+                    onNavigateToExam = { examId ->
+                        backStack.add(ScreenKey.ExamDetail(examId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Departments
-        composable(Screen.Departments.route) {
-            DepartmentListScreen(
-                onDepartmentClick = { id ->
-                    navController.navigate(Screen.DepartmentDetail.createRoute(id))
-                }
-            )
-        }
-        composable(Screen.DepartmentDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            DepartmentDetailScreen(
-                departmentId = id,
-                onNavigateToFaculty = { facultyId ->
-                    navController.navigate(Screen.FacultyDetail.createRoute(facultyId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
+            entry<ScreenKey.Departments> {
+                DepartmentListScreen(
+                    onDepartmentClick = { id ->
+                        backStack.add(ScreenKey.DepartmentDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.DepartmentDetail> { key ->
+                DepartmentDetailScreen(
+                    departmentId = key.id,
+                    onNavigateToFaculty = { facultyId ->
+                        backStack.add(ScreenKey.FacultyDetail(facultyId))
+                    },
+                    onBack = onBack
+                )
+            }
 
-        // Colleges
-        composable(Screen.Colleges.route) {
-            CollegeListScreen(
-                onCollegeClick = { id ->
-                    navController.navigate(Screen.CollegeDetail.createRoute(id))
-                }
-            )
+            entry<ScreenKey.Colleges> {
+                CollegeListScreen(
+                    onCollegeClick = { id ->
+                        backStack.add(ScreenKey.CollegeDetail(id))
+                    }
+                )
+            }
+            entry<ScreenKey.CollegeDetail> { key ->
+                CollegeDetailScreen(
+                    collegeId = key.id,
+                    onNavigateToDepartment = { deptId ->
+                        backStack.add(ScreenKey.DepartmentDetail(deptId))
+                    },
+                    onBack = onBack
+                )
+            }
         }
-        composable(Screen.CollegeDetail.route) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString("id") ?: ""
-            CollegeDetailScreen(
-                collegeId = id,
-                onNavigateToDepartment = { deptId ->
-                    navController.navigate(Screen.DepartmentDetail.createRoute(deptId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
-    }
+    )
 }

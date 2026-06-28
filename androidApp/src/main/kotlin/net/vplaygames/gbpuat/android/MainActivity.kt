@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.rememberNavBackStack
 import net.vplaygames.gbpuat.android.navigation.AppNavigation
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
+import net.vplaygames.gbpuat.android.navigation.ScreenKey
 import net.vplaygames.gbpuat.android.ui.theme.GBPUATTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,13 +20,35 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             GBPUATTheme {
-                val navController = rememberNavController()
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route
+                var currentTab by rememberSaveable { mutableStateOf(NavigationTab.SEARCH) }
+
+                // Define separate backstacks for the tabs to enable multi-stack navigation
+                val searchBackStack = rememberNavBackStack(ScreenKey.Search)
+                val studentsBackStack = rememberNavBackStack(ScreenKey.Students)
+                val examsBackStack = rememberNavBackStack(ScreenKey.Exams)
+                val facultyBackStack = rememberNavBackStack(ScreenKey.Faculty)
+                val collegesBackStack = rememberNavBackStack(ScreenKey.Colleges)
+
+                val currentBackStack = when (currentTab) {
+                    NavigationTab.SEARCH -> searchBackStack
+                    NavigationTab.STUDENTS -> studentsBackStack
+                    NavigationTab.EXAMS -> examsBackStack
+                    NavigationTab.FACULTY -> facultyBackStack
+                    NavigationTab.COLLEGES -> collegesBackStack
+                }
+
+                val currentKey = currentBackStack.lastOrNull()
 
                 // Display bottom navigation only on top-level list screens
+                val topLevelKeys = listOf(
+                    ScreenKey.Search,
+                    ScreenKey.Students,
+                    ScreenKey.Exams,
+                    ScreenKey.Faculty,
+                    ScreenKey.Colleges
+                )
+                val showBottomBar = currentKey in topLevelKeys
                 val tabs = NavigationTab.values()
-                val showBottomBar = tabs.any { it.route == currentRoute }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -33,17 +56,16 @@ class MainActivity : ComponentActivity() {
                         if (showBottomBar) {
                             NavigationBar {
                                 tabs.forEach { tab ->
-                                    val isSelected = currentRoute == tab.route
+                                    val isSelected = currentTab == tab
                                     NavigationBarItem(
                                         selected = isSelected,
                                         onClick = {
                                             if (!isSelected) {
-                                                navController.navigate(tab.route) {
-                                                    popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
+                                                currentTab = tab
+                                            } else {
+                                                // If tab is clicked again, pop back to the top-level route of this tab
+                                                while (currentBackStack.size > 1) {
+                                                    currentBackStack.removeAt(currentBackStack.size - 1)
                                                 }
                                             }
                                         },
@@ -61,7 +83,18 @@ class MainActivity : ComponentActivity() {
                             .padding(innerPadding),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        AppNavigation(navController = navController)
+                        AppNavigation(
+                            backStack = currentBackStack,
+                            onBack = {
+                                if (currentBackStack.size > 1) {
+                                    currentBackStack.removeAt(currentBackStack.size - 1)
+                                } else if (currentTab != NavigationTab.SEARCH) {
+                                    currentTab = NavigationTab.SEARCH
+                                } else {
+                                    finish()
+                                }
+                            }
+                        )
                     }
                 }
             }

@@ -12,7 +12,21 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
-import net.vplaygames.gbpuat.android.ui.screen.*
+import net.vplaygames.gbpuat.android.ui.screen.CollegeDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.CollegeListScreen
+import net.vplaygames.gbpuat.android.ui.screen.CourseDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.CourseListScreen
+import net.vplaygames.gbpuat.android.ui.screen.DepartmentDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.DepartmentListScreen
+import net.vplaygames.gbpuat.android.ui.screen.ExamDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.ExamListScreen
+import net.vplaygames.gbpuat.android.ui.screen.FacultyDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.FacultyListScreen
+import net.vplaygames.gbpuat.android.ui.screen.GlobalSearchScreen
+import net.vplaygames.gbpuat.android.ui.screen.RoomDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.RoomListScreen
+import net.vplaygames.gbpuat.android.ui.screen.StudentDetailScreen
+import net.vplaygames.gbpuat.android.ui.screen.StudentListScreen
 import net.vplaygames.gbpuat.search.SearchResultType
 
 @Serializable

@@ -15,23 +15,7 @@ fun Route.facultyRoutes() {
 
         // 1. Initial list from query tokens
         var filteredList = if (query.isNotBlank()) {
-            val queryTokens =
-                query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
-            var matchingIds: Set<String>? = null
-            for (token in queryTokens) {
-                val matchedTokenIds = SearchIndex.facultyNameInvertedIndex.entries
-                    .filter { it.key.startsWith(token) }
-                    .flatMap { it.value }
-                    .toSet()
-
-                matchingIds = if (matchingIds == null) {
-                    matchedTokenIds
-                } else {
-                    matchingIds.intersect(matchedTokenIds)
-                }
-                if (matchingIds.isEmpty()) break
-            }
-            val idsSet = matchingIds ?: emptySet()
+            val idsSet = SearchIndex.searchInvertedIndex(query, SearchIndex.facultyNameInvertedIndex)
             idsSet.mapNotNull { SearchIndex.facultyMap[it] }
         } else {
             SearchIndex.facultyMap.values.toList()

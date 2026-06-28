@@ -17,26 +17,9 @@ fun Route.studentRoutes() {
 
         // 1. Initial set of student IDs based on query
         var filteredList = if (query.isNotBlank()) {
-            val queryTokens =
-                query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
-            var matchingIds: Set<String>? = null
-            for (token in queryTokens) {
-                // Find keys in inverted index that start with this token
-                val matchedTokenIds = SearchIndex.studentNameInvertedIndex.entries
-                    .filter { it.key.startsWith(token) }
-                    .flatMap { it.value }
-                    .toSet()
-
-                matchingIds = if (matchingIds == null) {
-                    matchedTokenIds
-                } else {
-                    matchingIds.intersect(matchedTokenIds)
-                }
-                if (matchingIds.isEmpty()) break
-            }
+            val idsSet = SearchIndex.searchInvertedIndex(query, SearchIndex.studentNameInvertedIndex)
             // Add direct ID match if query is numeric
             val directIdMatch = SearchIndex.studentsMap[query.trim()]
-            val idsSet = matchingIds ?: emptySet()
             val finalIds = if (directIdMatch != null) idsSet + directIdMatch.id else idsSet
 
             finalIds.mapNotNull { SearchIndex.studentsMap[it] }

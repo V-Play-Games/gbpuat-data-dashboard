@@ -312,6 +312,29 @@ object SearchIndex {
         println("Pre-computed student schedules: ${studentExamsIndex.size}")
     }
 
+    fun searchInvertedIndex(
+        query: String,
+        invertedIndex: Map<String, List<String>>
+    ): Set<String> {
+        if (query.isBlank()) return emptySet()
+        val queryTokens = query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
+        var matchingIds: Set<String>? = null
+        for (token in queryTokens) {
+            val matchedTokenIds = invertedIndex.entries
+                .filter { it.key.startsWith(token) }
+                .flatMap { it.value }
+                .toSet()
+
+            matchingIds = if (matchingIds == null) {
+                matchedTokenIds
+            } else {
+                matchingIds.intersect(matchedTokenIds)
+            }
+            if (matchingIds.isEmpty()) break
+        }
+        return matchingIds ?: emptySet()
+    }
+
     private fun tokenize(text: String): List<String> {
         return text.lowercase()
             .split(Regex("[^a-zA-Z0-9]+"))

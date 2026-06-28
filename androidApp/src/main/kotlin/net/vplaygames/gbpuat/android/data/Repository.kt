@@ -16,6 +16,7 @@ import net.vplaygames.gbpuat.model.Faculty
 import net.vplaygames.gbpuat.model.Room
 import net.vplaygames.gbpuat.search.SearchResult
 import net.vplaygames.gbpuat.search.SearchResultType
+import net.vplaygames.gbpuat.android.data.ApiClient
 
 object Repository {
     private val client = ApiClient.client

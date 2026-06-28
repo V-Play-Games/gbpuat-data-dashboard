@@ -47,3 +47,4 @@ bin/
 .idea/
 /.data/
 local.properties
+.desloppify/

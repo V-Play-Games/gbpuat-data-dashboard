@@ -2,15 +2,45 @@ package net.vplaygames.gbpuat.android.ui.faculty
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,8 +50,9 @@ import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
-import net.vplaygames.gbpuat.model.Faculty
+import net.vplaygames.gbpuat.android.ui.components.capitalizeCompat
 import net.vplaygames.gbpuat.api.InvigilationDuty
+import net.vplaygames.gbpuat.model.Faculty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +60,7 @@ fun FacultyListScreen(
     onFacultyClick: (String) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    
+
     var facultyList by remember { mutableStateOf(emptyList<Faculty>()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -82,11 +113,12 @@ fun FacultyListScreen(
                 isLoading && facultyList.isEmpty() -> {
                     ShimmerCardList(count = 5)
                 }
+
                 error != null -> {
                     ErrorState(message = error!!) {
-                        query = query
                     }
                 }
+
                 facultyList.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -95,6 +127,7 @@ fun FacultyListScreen(
                         Text("No faculty found", color = MaterialTheme.colorScheme.outline)
                     }
                 }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -138,7 +171,8 @@ fun FacultyRow(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = faculty.name.replace("Dr. ", "").firstOrNull()?.toString()?.uppercase() ?: "",
+                    text = faculty.name.replace("Dr. ", "").firstOrNull()?.toString()?.uppercase()
+                        ?: "",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -154,7 +188,8 @@ fun FacultyRow(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                val deptLabel = faculty.departmentId?.replace("department_", "")?.replace("_", " ")?.capitalize() ?: "N/A"
+                val deptLabel = faculty.departmentId?.replace("department_", "")?.replace("_", " ")
+                    ?.capitalizeCompat() ?: "N/A"
                 Text(
                     text = deptLabel,
                     style = MaterialTheme.typography.bodyMedium,
@@ -201,7 +236,7 @@ fun FacultyDetailScreen(
                 title = { Text("Faculty Profile", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -218,9 +253,11 @@ fun FacultyDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             faculty != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -230,7 +267,10 @@ fun FacultyDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
-                        FacultyProfileCard(faculty = faculty!!, onNavigateToDepartment = onNavigateToDepartment)
+                        FacultyProfileCard(
+                            faculty = faculty!!,
+                            onNavigateToDepartment = onNavigateToDepartment
+                        )
                     }
 
                     item {
@@ -297,7 +337,8 @@ fun FacultyProfileCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = faculty.name.replace("Dr. ", "").firstOrNull()?.toString()?.uppercase() ?: "",
+                    text = faculty.name.replace("Dr. ", "").firstOrNull()?.toString()?.uppercase()
+                        ?: "",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -312,7 +353,7 @@ fun FacultyProfileCard(
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
             val deptId = faculty.departmentId
@@ -327,7 +368,8 @@ fun FacultyProfileCard(
                 )
                 if (deptId != null) {
                     Text(
-                        text = deptId.replace("department_", "").replace("_", " ").capitalize(),
+                        text = deptId.replace("department_", "").replace("_", " ")
+                            .capitalizeCompat(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -390,17 +432,32 @@ fun DutyTimelineItem(
                 fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Date & Slot", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
-                    Text(duty.date, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Date & Slot",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    Text(
+                        duty.date,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(duty.slot.name, style = MaterialTheme.typography.bodySmall)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Room Seating", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
+                    Text(
+                        "Room Seating",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.outline
+                    )
                     Text(
                         text = duty.roomName,
                         style = MaterialTheme.typography.bodyMedium,

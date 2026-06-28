@@ -1,29 +1,32 @@
 package net.vplaygames.gbpuat.android.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Domain
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
-import net.vplaygames.gbpuat.android.ui.search.GlobalSearchScreen
-import net.vplaygames.gbpuat.android.ui.student.StudentDetailScreen
-import net.vplaygames.gbpuat.android.ui.student.StudentListScreen
+import net.vplaygames.gbpuat.android.ui.college.CollegeDetailScreen
+import net.vplaygames.gbpuat.android.ui.college.CollegeListScreen
+import net.vplaygames.gbpuat.android.ui.course.CourseDetailScreen
+import net.vplaygames.gbpuat.android.ui.course.CourseListScreen
+import net.vplaygames.gbpuat.android.ui.department.DepartmentDetailScreen
+import net.vplaygames.gbpuat.android.ui.department.DepartmentListScreen
 import net.vplaygames.gbpuat.android.ui.exam.ExamDetailScreen
 import net.vplaygames.gbpuat.android.ui.exam.ExamListScreen
 import net.vplaygames.gbpuat.android.ui.faculty.FacultyDetailScreen
 import net.vplaygames.gbpuat.android.ui.faculty.FacultyListScreen
 import net.vplaygames.gbpuat.android.ui.room.RoomDetailScreen
 import net.vplaygames.gbpuat.android.ui.room.RoomListScreen
-import net.vplaygames.gbpuat.android.ui.course.CourseDetailScreen
-import net.vplaygames.gbpuat.android.ui.course.CourseListScreen
-import net.vplaygames.gbpuat.android.ui.department.DepartmentDetailScreen
-import net.vplaygames.gbpuat.android.ui.department.DepartmentListScreen
-import net.vplaygames.gbpuat.android.ui.college.CollegeDetailScreen
-import net.vplaygames.gbpuat.android.ui.college.CollegeListScreen
+import net.vplaygames.gbpuat.android.ui.search.GlobalSearchScreen
+import net.vplaygames.gbpuat.android.ui.student.StudentDetailScreen
+import net.vplaygames.gbpuat.android.ui.student.StudentListScreen
 import net.vplaygames.gbpuat.search.SearchResultType
 
 @Serializable
@@ -74,12 +77,12 @@ sealed interface ScreenKey : NavKey {
     data class CollegeDetail(val id: String) : ScreenKey
 }
 
-enum class NavigationTab(val key: ScreenKey, val icon: ImageVector, val label: String) {
-    SEARCH(ScreenKey.Search, Icons.Default.Search, "Search"),
-    STUDENTS(ScreenKey.Students, Icons.Default.People, "Students"),
-    EXAMS(ScreenKey.Exams, Icons.Default.Event, "Exams"),
-    FACULTY(ScreenKey.Faculty, Icons.Default.Person, "Faculty"),
-    COLLEGES(ScreenKey.Colleges, Icons.Default.Domain, "Colleges")
+enum class NavigationTab(val icon: ImageVector, val label: String) {
+    SEARCH(Icons.Default.Search, "Search"),
+    STUDENTS(Icons.Default.People, "Students"),
+    EXAMS(Icons.Default.Event, "Exams"),
+    FACULTY(Icons.Default.Person, "Faculty"),
+    COLLEGES(Icons.Default.Domain, "Colleges")
 }
 
 @Composable

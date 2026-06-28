@@ -1,10 +1,21 @@
 package net.vplaygames.gbpuat.android.data
 
-import io.ktor.client.call.*
-import io.ktor.client.request.*
-import net.vplaygames.gbpuat.api.*
-import net.vplaygames.gbpuat.model.*
-import net.vplaygames.gbpuat.search.*
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import net.vplaygames.gbpuat.api.CollegeDetail
+import net.vplaygames.gbpuat.api.ExamAllocationDetail
+import net.vplaygames.gbpuat.api.InvigilationDuty
+import net.vplaygames.gbpuat.api.RoomSlot
+import net.vplaygames.gbpuat.model.College
+import net.vplaygames.gbpuat.model.ConsolidatedStudent
+import net.vplaygames.gbpuat.model.Course
+import net.vplaygames.gbpuat.model.Department
+import net.vplaygames.gbpuat.model.Exam
+import net.vplaygames.gbpuat.model.Faculty
+import net.vplaygames.gbpuat.model.Room
+import net.vplaygames.gbpuat.search.SearchResult
+import net.vplaygames.gbpuat.search.SearchResultType
 
 object Repository {
     private val client = ApiClient.client

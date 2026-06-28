@@ -1,14 +1,42 @@
 package net.vplaygames.gbpuat.android.ui.course
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +45,7 @@ import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
+import net.vplaygames.gbpuat.android.ui.components.capitalizeCompat
 import net.vplaygames.gbpuat.model.Course
 import net.vplaygames.gbpuat.model.Exam
 
@@ -27,7 +56,7 @@ fun CourseListScreen(
 ) {
     var query by remember { mutableStateOf("") }
     var selectedCollege by remember { mutableStateOf<String?>(null) }
-    
+
     var courses by remember { mutableStateOf(emptyList<Course>()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -105,11 +134,12 @@ fun CourseListScreen(
                 isLoading && courses.isEmpty() -> {
                     ShimmerCardList(count = 5)
                 }
+
                 error != null -> {
                     ErrorState(message = error!!) {
-                        query = query
                     }
                 }
+
                 courses.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -118,6 +148,7 @@ fun CourseListScreen(
                         Text("No courses found.", color = MaterialTheme.colorScheme.outline)
                     }
                 }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -214,7 +245,7 @@ fun CourseDetailScreen(
                 title = { Text("Course Information", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -231,9 +262,11 @@ fun CourseDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             course != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -245,7 +278,6 @@ fun CourseDetailScreen(
                     item {
                         CourseHeaderCard(
                             course = course!!,
-                            onNavigateToCollege = onNavigateToCollege,
                             onNavigateToFaculty = onNavigateToFaculty
                         )
                     }
@@ -288,7 +320,6 @@ fun CourseDetailScreen(
 @Composable
 fun CourseHeaderCard(
     course: Course,
-    onNavigateToCollege: (String) -> Unit,
     onNavigateToFaculty: (String) -> Unit
 ) {
     Card(
@@ -315,7 +346,7 @@ fun CourseHeaderCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
             ProfileDetailRow(
@@ -334,7 +365,8 @@ fun CourseHeaderCard(
                     color = MaterialTheme.colorScheme.outline
                 )
                 Text(
-                    text = course.facultyId.replace("faculty_dr_", "Dr. ").replace("_", " ").capitalize(),
+                    text = course.facultyId.replace("faculty_dr_", "Dr. ").replace("_", " ")
+                        .capitalizeCompat(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,

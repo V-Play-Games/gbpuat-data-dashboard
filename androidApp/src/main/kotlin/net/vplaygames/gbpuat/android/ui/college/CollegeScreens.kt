@@ -1,17 +1,44 @@
 package net.vplaygames.gbpuat.android.ui.college
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CorporateFare
+import androidx.compose.material.icons.filled.Domain
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -20,8 +47,9 @@ import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
-import net.vplaygames.gbpuat.model.College
+import net.vplaygames.gbpuat.android.ui.components.capitalizeCompat
 import net.vplaygames.gbpuat.api.CollegeDetail
+import net.vplaygames.gbpuat.model.College
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,12 +85,14 @@ fun CollegeListScreen(
             isLoading -> {
                 ShimmerCardList(count = 5)
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = {
                     isLoading = true
                     error = null
                 })
             }
+
             else -> {
                 // Render list of colleges
                 LazyColumn(
@@ -150,7 +180,7 @@ fun CollegeDetailScreen(
                 title = { Text("College Details", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -167,9 +197,11 @@ fun CollegeDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             detail != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -208,7 +240,9 @@ fun CollegeDetailScreen(
                         }
                     } else {
                         items(detail!!.departments) { deptId ->
-                            DepartmentItem(deptId = deptId, onClick = { onNavigateToDepartment(deptId) })
+                            DepartmentItem(
+                                deptId = deptId,
+                                onClick = { onNavigateToDepartment(deptId) })
                         }
                     }
                 }
@@ -237,9 +271,9 @@ fun CollegeHeaderCard(detail: CollegeDetail) {
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             // Statistics Grid layout using Columns and Rows
             Text(
                 text = "College Statistics",
@@ -249,14 +283,36 @@ fun CollegeHeaderCard(detail: CollegeDetail) {
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatBox(label = "Departments", value = detail.totalDepartments.toString(), modifier = Modifier.weight(1f))
-                StatBox(label = "Faculty", value = detail.totalFaculty.toString(), modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                StatBox(
+                    label = "Departments",
+                    value = detail.totalDepartments.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+                StatBox(
+                    label = "Faculty",
+                    value = detail.totalFaculty.toString(),
+                    modifier = Modifier.weight(1f)
+                )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatBox(label = "Courses", value = detail.totalCourses.toString(), modifier = Modifier.weight(1f))
-                StatBox(label = "Students", value = detail.totalStudents.toString(), modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                StatBox(
+                    label = "Courses",
+                    value = detail.totalCourses.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+                StatBox(
+                    label = "Students",
+                    value = detail.totalStudents.toString(),
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -270,7 +326,11 @@ fun StatBox(
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                alpha = 0.4f
+            )
+        ),
         modifier = modifier
     ) {
         Column(
@@ -299,7 +359,7 @@ fun DepartmentItem(
     deptId: String,
     onClick: () -> Unit
 ) {
-    val cleanName = deptId.replace("department_", "").replace("_", " ").capitalize()
+    val cleanName = deptId.replace("department_", "").replace("_", " ").capitalizeCompat()
 
     Card(
         shape = RoundedCornerShape(16.dp),

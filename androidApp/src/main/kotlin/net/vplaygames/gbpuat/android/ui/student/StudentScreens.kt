@@ -1,33 +1,60 @@
 package net.vplaygames.gbpuat.android.ui.student
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
-import net.vplaygames.gbpuat.model.ConsolidatedStudent
 import net.vplaygames.gbpuat.api.ExamAllocationDetail
+import net.vplaygames.gbpuat.model.ConsolidatedStudent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,12 +63,24 @@ fun StudentListScreen(
 ) {
     var query by remember { mutableStateOf("") }
     var selectedBatch by remember { mutableStateOf<String?>(null) }
-    
+
     var students by remember { mutableStateOf(emptyList<ConsolidatedStudent>()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    val batchOptions = listOf("2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025")
+    val batchOptions = listOf(
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+    )
 
     // Fetch trigger on query or batch changes
     LaunchedEffect(query, selectedBatch) {
@@ -108,12 +147,13 @@ fun StudentListScreen(
                 isLoading && students.isEmpty() -> {
                     ShimmerCardList(count = 5)
                 }
+
                 error != null -> {
                     ErrorState(message = error!!) {
                         // Force refresh
-                        query = query
                     }
                 }
+
                 students.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -122,6 +162,7 @@ fun StudentListScreen(
                         Text("No students found", color = MaterialTheme.colorScheme.outline)
                     }
                 }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -228,7 +269,7 @@ fun StudentDetailScreen(
                 title = { Text("Student Profile", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -245,9 +286,11 @@ fun StudentDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             student != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -259,7 +302,7 @@ fun StudentDetailScreen(
                     item {
                         ProfileCard(student = student!!)
                     }
-                    
+
                     item {
                         Text(
                             text = "Exam Schedule",
@@ -343,7 +386,7 @@ fun ProfileCard(student: ConsolidatedStudent) {
                 color = MaterialTheme.colorScheme.outline
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
             // Details Table-like layout
@@ -458,17 +501,32 @@ fun ExamScheduleItem(
                 fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Date & Time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
-                    Text(allocation.date, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Date & Time",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    Text(
+                        allocation.date,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(allocation.slot.name, style = MaterialTheme.typography.bodySmall)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Room & Building", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
+                    Text(
+                        "Room & Building",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.outline
+                    )
                     Text(
                         text = allocation.roomName,
                         style = MaterialTheme.typography.bodyMedium,
@@ -497,7 +555,11 @@ fun ExamScheduleItem(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { onNavigateToFaculty(allocation.invigilatorId ?: "") }
+                        modifier = Modifier.clickable {
+                            onNavigateToFaculty(
+                                allocation.invigilatorId ?: ""
+                            )
+                        }
                     )
                 }
             }

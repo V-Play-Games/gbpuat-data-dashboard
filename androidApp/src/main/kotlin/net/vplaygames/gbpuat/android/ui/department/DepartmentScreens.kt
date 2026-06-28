@@ -1,14 +1,43 @@
 package net.vplaygames.gbpuat.android.ui.department
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
+import net.vplaygames.gbpuat.android.ui.components.capitalizeCompat
 import net.vplaygames.gbpuat.model.Department
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,12 +82,14 @@ fun DepartmentListScreen(
             isLoading -> {
                 ShimmerCardList(count = 6)
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = {
                     isLoading = true
                     error = null
                 })
             }
+
             else -> {
                 LazyColumn(
                     modifier = Modifier
@@ -145,7 +177,7 @@ fun DepartmentDetailScreen(
                 title = { Text("Department Directory", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -162,9 +194,11 @@ fun DepartmentDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             department != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -234,7 +268,7 @@ fun DepartmentHeaderCard(department: Department) {
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -261,7 +295,7 @@ fun FacultyMemberItem(
     facultyId: String,
     onClick: () -> Unit
 ) {
-    val cleanName = facultyId.replace("faculty_dr_", "Dr. ").replace("_", " ").capitalize()
+    val cleanName = facultyId.replace("faculty_dr_", "Dr. ").replace("_", " ").capitalizeCompat()
 
     Card(
         shape = RoundedCornerShape(16.dp),

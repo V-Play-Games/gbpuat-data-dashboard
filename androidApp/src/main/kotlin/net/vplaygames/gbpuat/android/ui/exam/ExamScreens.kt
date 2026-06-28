@@ -2,24 +2,56 @@ package net.vplaygames.gbpuat.android.ui.exam
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.FlowRow
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.ErrorState
 import net.vplaygames.gbpuat.android.ui.components.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.ShimmerCardList
+import net.vplaygames.gbpuat.android.ui.components.capitalizeCompat
 import net.vplaygames.gbpuat.model.Allocation
 import net.vplaygames.gbpuat.model.Exam
 
@@ -30,7 +62,7 @@ fun ExamListScreen(
 ) {
     var selectedSem by remember { mutableStateOf<String?>(null) }
     var selectedDate by remember { mutableStateOf<String?>(null) }
-    
+
     var exams by remember { mutableStateOf(emptyList<Exam>()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -88,6 +120,7 @@ fun ExamListScreen(
                 isLoading && exams.isEmpty() -> {
                     ShimmerCardList(count = 5)
                 }
+
                 error != null -> {
                     ErrorState(message = error!!) {
                         // Retry
@@ -96,6 +129,7 @@ fun ExamListScreen(
                         selectedSem = currentSem
                     }
                 }
+
                 exams.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -104,6 +138,7 @@ fun ExamListScreen(
                         Text("No exams scheduled.", color = MaterialTheme.colorScheme.outline)
                     }
                 }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -200,7 +235,7 @@ fun ExamDetailScreen(
                 title = { Text("Exam Allocation Info", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -217,9 +252,11 @@ fun ExamDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             error != null -> {
                 ErrorState(message = error!!, onRetry = onBack)
             }
+
             exam != null -> {
                 LazyColumn(
                     modifier = Modifier
@@ -291,7 +328,7 @@ fun ExamHeaderCard(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
@@ -391,7 +428,7 @@ fun AllocationCard(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Divider()
+            HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
             // Invigilator info
@@ -405,7 +442,8 @@ fun AllocationCard(
                     color = MaterialTheme.colorScheme.outline
                 )
                 Text(
-                    text = allocation.invigilator.replace("faculty_dr_", "Dr. ").replace("_", " ").capitalize(),
+                    text = allocation.invigilator.replace("faculty_dr_", "Dr. ").replace("_", " ")
+                        .capitalizeCompat(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -414,7 +452,7 @@ fun AllocationCard(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            
+
             // Expand button for student IDs
             OutlinedButton(
                 onClick = { isExpanded = !isExpanded },
@@ -443,7 +481,10 @@ fun AllocationCard(
                             color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
-                        StudentIdGrid(studentIds = allocation.studentIds, onNavigateToStudent = onNavigateToStudent)
+                        StudentIdGrid(
+                            studentIds = allocation.studentIds,
+                            onNavigateToStudent = onNavigateToStudent
+                        )
                     }
 
                     // Compartment Students list
@@ -456,7 +497,10 @@ fun AllocationCard(
                             color = Color(0xFFF59E0B), // Amber color
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
-                        StudentIdGrid(studentIds = allocation.compartmentStudentIds, onNavigateToStudent = onNavigateToStudent)
+                        StudentIdGrid(
+                            studentIds = allocation.compartmentStudentIds,
+                            onNavigateToStudent = onNavigateToStudent
+                        )
                     }
                 }
             }

@@ -1,5 +1,4 @@
-package net.vplaygames.gbpuat.android.ui.screen
-
+package net.vplaygames.gbpuat.android.ui.screen.detail
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -9,30 +8,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import net.vplaygames.gbpuat.android.data.Repository
+import net.vplaygames.gbpuat.android.ui.components.college.CollegeHeaderCard
+import net.vplaygames.gbpuat.android.ui.components.college.DepartmentItem
 import net.vplaygames.gbpuat.android.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.android.ui.components.common.DetailSectionHeader
 import net.vplaygames.gbpuat.android.ui.components.common.EmptySectionCard
-import net.vplaygames.gbpuat.android.ui.components.course.CourseExamItem
-import net.vplaygames.gbpuat.android.ui.components.course.CourseHeaderCard
-import net.vplaygames.gbpuat.model.Course
-import net.vplaygames.gbpuat.model.Exam
+import net.vplaygames.gbpuat.api.CollegeDetail
 
 @Composable
-fun CourseDetailScreen(
-    courseId: String,
-    onNavigateToFaculty: (String) -> Unit,
-    onNavigateToExam: (String) -> Unit,
+fun CollegeDetailScreen(
+    collegeId: String,
+    onNavigateToDepartment: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var course by remember { mutableStateOf<Course?>(null) }
-    var exams by remember { mutableStateOf(emptyList<Exam>()) }
+    var detail by remember { mutableStateOf<CollegeDetail?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(courseId) {
+    LaunchedEffect(collegeId) {
         try {
-            course = Repository.getCourseDetail(courseId)
-            exams = Repository.getExams(courseId = courseId)
+            detail = Repository.getCollegeDetail(collegeId)
             isLoading = false
         } catch (e: Exception) {
             isLoading = false
@@ -41,30 +36,30 @@ fun CourseDetailScreen(
     }
 
     DetailScreenScaffold(
-        title = "Course Info",
+        title = "College Details",
         isLoading = isLoading,
         error = error,
-        data = course,
+        data = detail,
         onBack = onBack
-    ) { c ->
+    ) { d ->
         item {
-            CourseHeaderCard(
-                course = c,
-                onNavigateToFaculty = onNavigateToFaculty
-            )
+            CollegeHeaderCard(detail = d)
         }
 
         item {
-            DetailSectionHeader(title = "Course Exams")
+            DetailSectionHeader(title = "Departments")
         }
 
-        if (exams.isEmpty()) {
+        if (d.departments.isEmpty()) {
             item {
-                EmptySectionCard(message = "No exams scheduled for this course.")
+                EmptySectionCard(message = "No departments associated.")
             }
         } else {
-            items(exams) { exam ->
-                CourseExamItem(exam = exam, onClick = { onNavigateToExam(exam.id) })
+            items(d.departments) { deptId ->
+                DepartmentItem(
+                    deptId = deptId,
+                    onClick = { onNavigateToDepartment(deptId) }
+                )
             }
         }
     }

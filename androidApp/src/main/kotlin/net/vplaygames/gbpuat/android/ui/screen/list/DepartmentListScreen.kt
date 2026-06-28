@@ -1,4 +1,4 @@
-package net.vplaygames.gbpuat.android.ui.screen
+package net.vplaygames.gbpuat.android.ui.screen.list
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

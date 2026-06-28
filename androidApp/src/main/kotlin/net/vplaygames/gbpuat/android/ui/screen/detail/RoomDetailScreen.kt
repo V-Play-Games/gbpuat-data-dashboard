@@ -1,4 +1,4 @@
-package net.vplaygames.gbpuat.android.ui.screen
+package net.vplaygames.gbpuat.android.ui.screen.detail
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable

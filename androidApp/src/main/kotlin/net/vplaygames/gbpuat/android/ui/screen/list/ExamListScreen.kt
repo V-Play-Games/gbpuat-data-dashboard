@@ -1,4 +1,4 @@
-package net.vplaygames.gbpuat.android.ui.screen
+package net.vplaygames.gbpuat.android.ui.screen.list
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column

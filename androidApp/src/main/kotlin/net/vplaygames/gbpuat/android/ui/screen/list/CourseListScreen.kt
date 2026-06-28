@@ -1,6 +1,5 @@
-package net.vplaygames.gbpuat.android.ui.screen
+package net.vplaygames.gbpuat.android.ui.screen.list
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -12,41 +11,43 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.common.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.common.FluidSearchField
 import net.vplaygames.gbpuat.android.ui.components.common.ListScreenScaffold
-import net.vplaygames.gbpuat.android.ui.components.student.StudentRow
-import net.vplaygames.gbpuat.model.ConsolidatedStudent
+import net.vplaygames.gbpuat.android.ui.components.course.CourseRow
+import net.vplaygames.gbpuat.android.ui.theme.GlowRed
+import net.vplaygames.gbpuat.model.Course
 
 @Composable
-fun StudentListScreen(
-    onStudentClick: (String) -> Unit
+fun CourseListScreen(
+    onCourseClick: (String) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    var selectedBatch by remember { mutableStateOf<String?>(null) }
+    var selectedCollege by remember { mutableStateOf<String?>(null) }
 
-    var students by remember { mutableStateOf(emptyList<ConsolidatedStudent>()) }
+    var courses by remember { mutableStateOf(emptyList<Course>()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    val isDark = isSystemInDarkTheme()
-
-    val batchOptions = listOf(
-        "2015", "2016", "2017", "2018", "2019",
-        "2020", "2021", "2022", "2023", "2024", "2025"
+    val collegeOptions = listOf(
+        "college_of_technology" to "Technology",
+        "college_of_agriculture" to "Agriculture",
+        "college_of_basic_sciences_humanities" to "Basic Sciences",
+        "college_of_community_science" to "Community Sci",
+        "college_of_fishries" to "Fisheries",
+        "college_of_veterinary_animal_science" to "Veterinary",
+        "college_of_agribusiness_management" to "Agribusiness"
     )
 
-    LaunchedEffect(query, selectedBatch) {
+    LaunchedEffect(query, selectedCollege) {
         isLoading = true
         error = null
         try {
-            students = Repository.getStudents(
-                query = query.ifBlank { null },
-                batch = selectedBatch,
-                limit = 50
+            courses = Repository.getCourses(
+                collegeId = selectedCollege,
+                query = query.ifBlank { null }
             )
             isLoading = false
         } catch (e: Exception) {
@@ -56,40 +57,44 @@ fun StudentListScreen(
     }
 
     ListScreenScaffold(
-        title = "Students Directory",
+        title = "University Courses",
         isLoading = isLoading,
         error = error,
-        items = students,
-        emptyMessage = "No students found",
+        items = courses,
+        emptyMessage = "No courses found.",
         shimmerCount = 5,
         listSpacing = 8,
-        hasBottomNavBar = true,
+        onRetry = {
+            isLoading = true
+            error = null
+            courses = emptyList()
+        },
         searchContent = {
             FluidSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Search by name or student ID",
+                placeholder = "Search by code or title",
                 modifier = Modifier.padding(16.dp)
             )
         },
         filterContent = {
             Column {
                 Text(
-                    text = "Filter by Batch",
+                    text = "Filter by College",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    color = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626)
+                    color = GlowRed
                 )
                 FilterChipRow(
-                    items = batchOptions,
-                    selectedItem = selectedBatch,
-                    onItemSelected = { selectedBatch = it },
-                    labelMapper = { it },
+                    items = collegeOptions.map { it.first },
+                    selectedItem = selectedCollege,
+                    onItemSelected = { selectedCollege = it },
+                    labelMapper = { id -> collegeOptions.find { it.first == id }?.second ?: id },
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
         }
-    ) { student ->
-        StudentRow(student = student, onClick = { onStudentClick(student.id) })
+    ) { course ->
+        CourseRow(course = course, onClick = { onCourseClick(course.id) })
     }
 }

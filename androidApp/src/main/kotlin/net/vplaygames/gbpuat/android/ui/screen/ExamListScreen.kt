@@ -58,6 +58,7 @@ fun ExamListScreen(
         emptyMessage = "No exams scheduled.",
         shimmerCount = 5,
         listSpacing = 12,
+        hasBottomNavBar = true,
         onRetry = {
             val currentSem = selectedSem
             selectedSem = null

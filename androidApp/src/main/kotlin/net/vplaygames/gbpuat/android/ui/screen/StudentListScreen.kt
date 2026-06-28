@@ -63,6 +63,7 @@ fun StudentListScreen(
         emptyMessage = "No students found",
         shimmerCount = 5,
         listSpacing = 8,
+        hasBottomNavBar = true,
         searchContent = {
             FluidSearchField(
                 value = query,

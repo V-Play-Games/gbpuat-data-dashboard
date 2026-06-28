@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -63,8 +62,7 @@ fun <T> DetailScreenScaffold(
 
     FluidGradientBackground {
         Scaffold(
-            containerColor = Color.Transparent,
-            modifier = Modifier.statusBarsPadding()
+            containerColor = Color.Transparent
         ) { paddingValues ->
             when {
                 isLoading -> {
@@ -84,7 +82,10 @@ fun <T> DetailScreenScaffold(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues)
+                            .padding(
+                                top = paddingValues.calculateTopPadding(),
+                                bottom = 0.dp
+                            )
                     ) {
                         // Back button header row — shared across all detail screens
                         val buttonBg = if (isDark) {
@@ -122,7 +123,12 @@ fun <T> DetailScreenScaffold(
 
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp,
+                                bottom = paddingValues.calculateBottomPadding() + 16.dp
+                            ),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             content(data)

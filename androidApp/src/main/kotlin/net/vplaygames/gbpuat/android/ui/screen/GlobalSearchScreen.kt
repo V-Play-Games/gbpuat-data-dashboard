@@ -61,6 +61,7 @@ fun GlobalSearchScreen(
         emptyMessage = if (query.isBlank()) "Type to start searching" else "No results found",
         shimmerCount = 5,
         listSpacing = 8,
+        hasBottomNavBar = true,
         onRetry = {
             val currentQuery = query
             query = ""

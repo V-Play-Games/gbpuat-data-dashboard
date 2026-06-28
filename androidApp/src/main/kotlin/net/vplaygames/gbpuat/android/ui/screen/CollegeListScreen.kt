@@ -41,7 +41,8 @@ fun CollegeListScreen(
             colleges = emptyList()
         },
         shimmerCount = 5,
-        listSpacing = 12
+        listSpacing = 12,
+        hasBottomNavBar = true
     ) { college ->
         CollegeRowCard(college = college, onClick = { onCollegeClick(college.id) })
     }

@@ -50,6 +50,7 @@ fun <T> ListScreenScaffold(
     emptyMessage: String = "No items found",
     shimmerCount: Int = 5,
     listSpacing: Int = 8,
+    hasBottomNavBar: Boolean = false,
     searchContent: @Composable (() -> Unit)? = null,
     filterContent: @Composable (() -> Unit)? = null,
     itemContent: @Composable LazyItemScope.(T) -> Unit
@@ -75,7 +76,7 @@ fun <T> ListScreenScaffold(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
+                        .padding(top = paddingValues.calculateTopPadding() - 20.dp)
                 ) {
                     searchContent?.invoke()
                     filterContent?.invoke()
@@ -87,7 +88,8 @@ fun <T> ListScreenScaffold(
                         emptyMessage = emptyMessage,
                         shimmerCount = shimmerCount,
                         listSpacing = listSpacing,
-                        paddingValues = PaddingValues(0.dp),
+                        hasBottomNavBar = hasBottomNavBar,
+                        paddingValues = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
                         applyPaddingToColumn = false,
                         itemContent = itemContent
                     )
@@ -101,6 +103,7 @@ fun <T> ListScreenScaffold(
                     emptyMessage = emptyMessage,
                     shimmerCount = shimmerCount,
                     listSpacing = listSpacing,
+                    hasBottomNavBar = hasBottomNavBar,
                     paddingValues = paddingValues,
                     applyPaddingToColumn = true,
                     itemContent = itemContent
@@ -119,6 +122,7 @@ private fun <T> ListBody(
     emptyMessage: String,
     shimmerCount: Int,
     listSpacing: Int,
+    hasBottomNavBar: Boolean,
     paddingValues: PaddingValues,
     applyPaddingToColumn: Boolean,
     itemContent: @Composable LazyItemScope.(T) -> Unit
@@ -152,13 +156,28 @@ private fun <T> ListBody(
 
         else -> {
             val columnModifier = if (applyPaddingToColumn) {
-                Modifier.fillMaxSize().padding(paddingValues)
+                Modifier.fillMaxSize().padding(top = paddingValues.calculateTopPadding())
             } else {
                 Modifier.fillMaxSize()
             }
+
+            // Bottom contentPadding must clear the floating island nav bar when present.
+            // When hasBottomNavBar is false (detail sub-screens), only clear the system nav bar.
+            val bottomContentPad = if (hasBottomNavBar) {
+                paddingValues.calculateBottomPadding() + 84.dp
+            } else {
+                paddingValues.calculateBottomPadding() + 16.dp
+            }
+
+
             LazyColumn(
                 modifier = columnModifier,
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = bottomContentPad
+                ),
                 verticalArrangement = Arrangement.spacedBy(listSpacing.dp)
             ) {
                 items(items, itemContent = itemContent)

@@ -47,6 +47,7 @@ fun FacultyListScreen(
         emptyMessage = "No faculty found",
         shimmerCount = 5,
         listSpacing = 8,
+        hasBottomNavBar = true,
         searchContent = {
             FluidSearchField(
                 value = query,

@@ -4,16 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.rememberNavBackStack
 import net.vplaygames.gbpuat.android.navigation.AppNavigation
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
@@ -59,45 +57,35 @@ class MainActivity : ComponentActivity() {
                 val tabs = NavigationTab.entries
 
                 FluidGradientBackground {
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize(),
-                        containerColor = Color.Transparent,
-                        bottomBar = {
-                            if (showBottomBar) {
-                                FloatingIslandNavBar(
-                                    tabs = tabs,
-                                    currentTab = currentTab,
-                                    onTabSelected = { tab ->
-                                        if (currentTab != tab) {
-                                            currentTab = tab
-                                        } else {
-                                            // If tab is clicked again, pop back to the top-level route of this tab
-                                            while (currentBackStack.size > 1) {
-                                                currentBackStack.removeAt(currentBackStack.size - 1)
-                                            }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AppNavigation(
+                            backStack = currentBackStack,
+                            onBack = {
+                                if (currentBackStack.size > 1) {
+                                    currentBackStack.removeAt(currentBackStack.size - 1)
+                                } else if (currentTab != NavigationTab.SEARCH) {
+                                    currentTab = NavigationTab.SEARCH
+                                } else {
+                                    finish()
+                                }
+                            }
+                        )
+
+                        if (showBottomBar) {
+                            FloatingIslandNavBar(
+                                tabs = tabs,
+                                currentTab = currentTab,
+                                onTabSelected = { tab ->
+                                    if (currentTab != tab) {
+                                        currentTab = tab
+                                    } else {
+                                        // If tab is clicked again, pop back to the top-level route of this tab
+                                        while (currentBackStack.size > 1) {
+                                            currentBackStack.removeAt(currentBackStack.size - 1)
                                         }
                                     }
-                                )
-                            }
-                        }
-                    ) { innerPadding ->
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding),
-                            color = Color.Transparent
-                        ) {
-                            AppNavigation(
-                                backStack = currentBackStack,
-                                onBack = {
-                                    if (currentBackStack.size > 1) {
-                                        currentBackStack.removeAt(currentBackStack.size - 1)
-                                    } else if (currentTab != NavigationTab.SEARCH) {
-                                        currentTab = NavigationTab.SEARCH
-                                    } else {
-                                        finish()
-                                    }
-                                }
+                                },
+                                modifier = Modifier.align(Alignment.BottomCenter)
                             )
                         }
                     }

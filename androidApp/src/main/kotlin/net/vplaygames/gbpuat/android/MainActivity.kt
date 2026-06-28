@@ -28,41 +28,22 @@ class MainActivity : ComponentActivity() {
             GBPUATTheme {
                 var currentTab by rememberSaveable { mutableStateOf(NavigationTab.SEARCH) }
 
-                // Define separate backstacks for the tabs to enable multi-stack navigation
-                val searchBackStack = rememberNavBackStack(ScreenKey.Search)
-                val studentsBackStack = rememberNavBackStack(ScreenKey.Students)
-                val examsBackStack = rememberNavBackStack(ScreenKey.Exams)
-                val facultyBackStack = rememberNavBackStack(ScreenKey.Faculty)
-                val collegesBackStack = rememberNavBackStack(ScreenKey.Colleges)
+                val backstack = rememberNavBackStack(ScreenKey.Search)
 
-                val currentBackStack = when (currentTab) {
-                    NavigationTab.SEARCH -> searchBackStack
-                    NavigationTab.STUDENTS -> studentsBackStack
-                    NavigationTab.EXAMS -> examsBackStack
-                    NavigationTab.FACULTY -> facultyBackStack
-                    NavigationTab.COLLEGES -> collegesBackStack
-                }
-
-                val currentKey = currentBackStack.lastOrNull()
+                val currentKey = backstack.lastOrNull()
 
                 // Display bottom navigation only on top-level list screens
-                val topLevelKeys = listOf(
-                    ScreenKey.Search,
-                    ScreenKey.Students,
-                    ScreenKey.Exams,
-                    ScreenKey.Faculty,
-                    ScreenKey.Colleges
-                )
-                val showBottomBar = currentKey in topLevelKeys
                 val tabs = NavigationTab.entries
+                val topLevelKeys = tabs.map { it.key }
+                val showBottomBar = currentKey in topLevelKeys
 
                 FluidGradientBackground {
                     Box(modifier = Modifier.fillMaxSize()) {
                         AppNavigation(
-                            backStack = currentBackStack,
+                            backStack = backstack,
                             onBack = {
-                                if (currentBackStack.size > 1) {
-                                    currentBackStack.removeAt(currentBackStack.size - 1)
+                                if (backstack.size > 1) {
+                                    backstack.removeAt(backstack.size - 1)
                                 } else if (currentTab != NavigationTab.SEARCH) {
                                     currentTab = NavigationTab.SEARCH
                                 } else {
@@ -77,12 +58,8 @@ class MainActivity : ComponentActivity() {
                                 currentTab = currentTab,
                                 onTabSelected = { tab ->
                                     if (currentTab != tab) {
+                                        backstack.add(tab.key)
                                         currentTab = tab
-                                    } else {
-                                        // If tab is clicked again, pop back to the top-level route of this tab
-                                        while (currentBackStack.size > 1) {
-                                            currentBackStack.removeAt(currentBackStack.size - 1)
-                                        }
                                     }
                                 },
                                 modifier = Modifier.align(Alignment.BottomCenter)

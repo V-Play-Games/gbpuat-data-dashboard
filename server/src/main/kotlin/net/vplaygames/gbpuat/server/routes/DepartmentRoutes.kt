@@ -1,9 +1,9 @@
 package net.vplaygames.gbpuat.server.routes
 
-import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
 import net.vplaygames.gbpuat.server.index.SearchIndex
 
 fun Route.departmentRoutes() {
@@ -18,7 +18,10 @@ fun Route.departmentRoutes() {
         if (department != null) {
             call.respond(department)
         } else {
-            call.respond(HttpStatusCode.NotFound, mapOf("error" to "Department with ID $id not found"))
+            call.respond(
+                HttpStatusCode.NotFound,
+                mapOf("error" to "Department with ID $id not found")
+            )
         }
     }
 }

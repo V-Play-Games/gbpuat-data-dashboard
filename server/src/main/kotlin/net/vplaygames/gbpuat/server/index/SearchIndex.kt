@@ -1,8 +1,17 @@
 package net.vplaygames.gbpuat.server.index
 
-import net.vplaygames.gbpuat.model.*
-import net.vplaygames.gbpuat.search.*
-import net.vplaygames.gbpuat.api.*
+import net.vplaygames.gbpuat.api.ExamAllocationDetail
+import net.vplaygames.gbpuat.api.InvigilationDuty
+import net.vplaygames.gbpuat.api.RoomSlot
+import net.vplaygames.gbpuat.model.College
+import net.vplaygames.gbpuat.model.ConsolidatedStudent
+import net.vplaygames.gbpuat.model.Course
+import net.vplaygames.gbpuat.model.Department
+import net.vplaygames.gbpuat.model.Exam
+import net.vplaygames.gbpuat.model.Faculty
+import net.vplaygames.gbpuat.model.Room
+import net.vplaygames.gbpuat.search.SearchResult
+import net.vplaygames.gbpuat.search.SearchResultType
 import net.vplaygames.gbpuat.server.data.DataStore
 import java.util.TreeMap
 
@@ -65,12 +74,16 @@ object SearchIndex {
     val collegesMap = HashMap<String, College>()
 
     // Inverted Indexes for token name searches
-    val studentNameInvertedIndex = HashMap<String, MutableList<String>>() // token -> list of student IDs
-    val facultyNameInvertedIndex = HashMap<String, MutableList<String>>() // token -> list of faculty IDs
+    val studentNameInvertedIndex =
+        HashMap<String, MutableList<String>>() // token -> list of student IDs
+    val facultyNameInvertedIndex =
+        HashMap<String, MutableList<String>>() // token -> list of faculty IDs
 
     // Pre-computed derived lookups
-    val studentExamsIndex = HashMap<String, MutableList<ExamAllocationDetail>>() // studentId -> list of details
-    val facultyDutiesIndex = HashMap<String, MutableList<InvigilationDuty>>() // facultyId -> list of duties
+    val studentExamsIndex =
+        HashMap<String, MutableList<ExamAllocationDetail>>() // studentId -> list of details
+    val facultyDutiesIndex =
+        HashMap<String, MutableList<InvigilationDuty>>() // facultyId -> list of duties
     val roomScheduleIndex = HashMap<String, MutableList<RoomSlot>>() // roomId -> list of slots
     val courseExamsIndex = HashMap<String, MutableList<Exam>>() // courseId -> list of exams
     val dateExamsIndex = TreeMap<String, MutableList<Exam>>() // date -> list of exams
@@ -81,22 +94,40 @@ object SearchIndex {
         // 1. Populate basic maps and Trie for quick direct search
         DataStore.colleges.forEach { college ->
             collegesMap[college.id] = college
-            trie.insert(college.id, SearchResult(SearchResultType.COLLEGE, college.id, college.name, null))
-            tokenizeAndInsert(college.name, SearchResult(SearchResultType.COLLEGE, college.id, college.name, null))
+            trie.insert(
+                college.id,
+                SearchResult(SearchResultType.COLLEGE, college.id, college.name, null)
+            )
+            tokenizeAndInsert(
+                college.name,
+                SearchResult(SearchResultType.COLLEGE, college.id, college.name, null)
+            )
         }
 
         DataStore.departments.forEach { dept ->
             departmentsMap[dept.id] = dept
-            trie.insert(dept.id, SearchResult(SearchResultType.DEPARTMENT, dept.id, dept.name, null))
-            tokenizeAndInsert(dept.name, SearchResult(SearchResultType.DEPARTMENT, dept.id, dept.name, null))
+            trie.insert(
+                dept.id,
+                SearchResult(SearchResultType.DEPARTMENT, dept.id, dept.name, null)
+            )
+            tokenizeAndInsert(
+                dept.name,
+                SearchResult(SearchResultType.DEPARTMENT, dept.id, dept.name, null)
+            )
         }
 
         DataStore.faculties.forEach { faculty ->
             facultyMap[faculty.id] = faculty
             val deptName = departmentsMap[faculty.departmentId]?.name ?: ""
-            trie.insert(faculty.id, SearchResult(SearchResultType.FACULTY, faculty.id, faculty.name, deptName))
-            tokenizeAndInsert(faculty.name, SearchResult(SearchResultType.FACULTY, faculty.id, faculty.name, deptName))
-            
+            trie.insert(
+                faculty.id,
+                SearchResult(SearchResultType.FACULTY, faculty.id, faculty.name, deptName)
+            )
+            tokenizeAndInsert(
+                faculty.name,
+                SearchResult(SearchResultType.FACULTY, faculty.id, faculty.name, deptName)
+            )
+
             // Inverted index for multi-word search
             tokenize(faculty.name).forEach { token ->
                 facultyNameInvertedIndex.getOrPut(token) { mutableListOf() }.add(faculty.id)
@@ -106,25 +137,64 @@ object SearchIndex {
         DataStore.courses.forEach { course ->
             coursesMap[course.id] = course
             val facultyName = facultyMap[course.facultyId]?.name ?: ""
-            trie.insert(course.id, SearchResult(SearchResultType.COURSE, course.id, course.name, "Faculty: $facultyName"))
-            tokenizeAndInsert(course.name, SearchResult(SearchResultType.COURSE, course.id, course.name, "Faculty: $facultyName"))
+            trie.insert(
+                course.id,
+                SearchResult(
+                    SearchResultType.COURSE,
+                    course.id,
+                    course.name,
+                    "Faculty: $facultyName"
+                )
+            )
+            tokenizeAndInsert(
+                course.name,
+                SearchResult(
+                    SearchResultType.COURSE,
+                    course.id,
+                    course.name,
+                    "Faculty: $facultyName"
+                )
+            )
             // Also insert course code to trie
-            trie.insert(course.id, SearchResult(SearchResultType.COURSE, course.id, course.name, "Faculty: $facultyName"))
+            trie.insert(
+                course.id,
+                SearchResult(
+                    SearchResultType.COURSE,
+                    course.id,
+                    course.name,
+                    "Faculty: $facultyName"
+                )
+            )
         }
 
         DataStore.rooms.forEach { room ->
             roomsMap[room.id] = room
-            trie.insert(room.id, SearchResult(SearchResultType.ROOM, room.id, room.name, room.building))
-            tokenizeAndInsert(room.name, SearchResult(SearchResultType.ROOM, room.id, room.name, room.building))
-            tokenizeAndInsert(room.building, SearchResult(SearchResultType.ROOM, room.id, room.name, room.building))
+            trie.insert(
+                room.id,
+                SearchResult(SearchResultType.ROOM, room.id, room.name, room.building)
+            )
+            tokenizeAndInsert(
+                room.name,
+                SearchResult(SearchResultType.ROOM, room.id, room.name, room.building)
+            )
+            tokenizeAndInsert(
+                room.building,
+                SearchResult(SearchResultType.ROOM, room.id, room.name, room.building)
+            )
         }
 
         DataStore.students.forEach { student ->
             studentsMap[student.id] = student
             val subtitle = "${student.course} - Batch ${student.batch}"
-            trie.insert(student.id, SearchResult(SearchResultType.STUDENT, student.id, student.name, subtitle))
-            tokenizeAndInsert(student.name, SearchResult(SearchResultType.STUDENT, student.id, student.name, subtitle))
-            
+            trie.insert(
+                student.id,
+                SearchResult(SearchResultType.STUDENT, student.id, student.name, subtitle)
+            )
+            tokenizeAndInsert(
+                student.name,
+                SearchResult(SearchResultType.STUDENT, student.id, student.name, subtitle)
+            )
+
             // Inverted index for multi-word student search
             tokenize(student.name).forEach { token ->
                 studentNameInvertedIndex.getOrPut(token) { mutableListOf() }.add(student.id)
@@ -136,9 +206,15 @@ object SearchIndex {
             val course = coursesMap[exam.courseId]
             val courseName = course?.name ?: ""
             val subtitle = "$courseName (${exam.semester})"
-            trie.insert(exam.id, SearchResult(SearchResultType.EXAM, exam.id, exam.courseId, subtitle))
+            trie.insert(
+                exam.id,
+                SearchResult(SearchResultType.EXAM, exam.id, exam.courseId, subtitle)
+            )
             // Also insert by date
-            trie.insert(exam.date, SearchResult(SearchResultType.EXAM, exam.id, exam.courseId, subtitle))
+            trie.insert(
+                exam.date,
+                SearchResult(SearchResultType.EXAM, exam.id, exam.courseId, subtitle)
+            )
 
             // Add to course exams index
             courseExamsIndex.getOrPut(exam.courseId) { mutableListOf() }.add(exam)
@@ -155,11 +231,12 @@ object SearchIndex {
                 val room = roomsMap[allocation.roomId]
                 val roomName = room?.name ?: ""
                 val building = room?.building ?: ""
-                
+
                 val invigilator = facultyMap[allocation.invigilator]
                 val invigilatorName = invigilator?.name ?: ""
 
-                val studentCount = allocation.studentIds.size + allocation.compartmentStudentIds.size
+                val studentCount =
+                    allocation.studentIds.size + allocation.compartmentStudentIds.size
 
                 // 2a. Room slot schedule
                 roomScheduleIndex.getOrPut(allocation.roomId) { mutableListOf() }.add(

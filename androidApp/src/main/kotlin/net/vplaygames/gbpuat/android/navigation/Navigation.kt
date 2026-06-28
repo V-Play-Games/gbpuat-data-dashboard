@@ -216,9 +216,6 @@ fun AppNavigation(
             entry<ScreenKey.CourseDetail> { key ->
                 CourseDetailScreen(
                     courseId = key.id,
-                    onNavigateToCollege = { collegeId ->
-                        backStack.add(ScreenKey.CollegeDetail(collegeId))
-                    },
                     onNavigateToFaculty = { facultyId ->
                         backStack.add(ScreenKey.FacultyDetail(facultyId))
                     },

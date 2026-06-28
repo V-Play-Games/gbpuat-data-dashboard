@@ -1,9 +1,9 @@
 package net.vplaygames.gbpuat.server.routes
 
-import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
 import net.vplaygames.gbpuat.server.index.SearchIndex
 
 fun Route.facultyRoutes() {
@@ -15,7 +15,8 @@ fun Route.facultyRoutes() {
 
         // 1. Initial list from query tokens
         var filteredList = if (query.isNotBlank()) {
-            val queryTokens = query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
+            val queryTokens =
+                query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
             var matchingIds: Set<String>? = null
             for (token in queryTokens) {
                 val matchedTokenIds = SearchIndex.facultyNameInvertedIndex.entries
@@ -38,7 +39,12 @@ fun Route.facultyRoutes() {
 
         // 2. Apply filters
         if (!departmentId.isNullOrBlank()) {
-            filteredList = filteredList.filter { it.departmentId?.equals(departmentId, ignoreCase = true) == true }
+            filteredList = filteredList.filter {
+                it.departmentId?.equals(
+                    departmentId,
+                    ignoreCase = true
+                ) == true
+            }
         }
 
         val sortedList = filteredList.sortedBy { it.name }

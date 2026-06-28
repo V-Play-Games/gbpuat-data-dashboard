@@ -218,7 +218,6 @@ fun CourseRow(
 @Composable
 fun CourseDetailScreen(
     courseId: String,
-    onNavigateToCollege: (String) -> Unit,
     onNavigateToFaculty: (String) -> Unit,
     onNavigateToExam: (String) -> Unit,
     onBack: () -> Unit

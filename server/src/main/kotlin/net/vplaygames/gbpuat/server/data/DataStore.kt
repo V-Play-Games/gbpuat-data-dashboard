@@ -1,7 +1,13 @@
 package net.vplaygames.gbpuat.server.data
 
 import kotlinx.serialization.json.Json
-import net.vplaygames.gbpuat.model.*
+import net.vplaygames.gbpuat.model.College
+import net.vplaygames.gbpuat.model.ConsolidatedStudent
+import net.vplaygames.gbpuat.model.Course
+import net.vplaygames.gbpuat.model.Department
+import net.vplaygames.gbpuat.model.Exam
+import net.vplaygames.gbpuat.model.Faculty
+import net.vplaygames.gbpuat.model.Room
 import java.io.File
 
 object DataStore {

@@ -1,10 +1,9 @@
 package net.vplaygames.gbpuat.server.routes
 
-import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
-import net.vplaygames.gbpuat.model.Exam
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
 import net.vplaygames.gbpuat.server.index.SearchIndex
 
 fun Route.examRoutes() {
@@ -30,13 +29,15 @@ fun Route.examRoutes() {
             filteredList = filteredList.filter { it.semester.equals(semester, ignoreCase = true) }
         } else {
             if (!courseId.isNullOrBlank()) {
-                filteredList = filteredList.filter { it.courseId.equals(courseId, ignoreCase = true) }
+                filteredList =
+                    filteredList.filter { it.courseId.equals(courseId, ignoreCase = true) }
             }
             if (!date.isNullOrBlank()) {
                 filteredList = filteredList.filter { it.date.equals(date, ignoreCase = true) }
             }
             if (!semester.isNullOrBlank()) {
-                filteredList = filteredList.filter { it.semester.equals(semester, ignoreCase = true) }
+                filteredList =
+                    filteredList.filter { it.semester.equals(semester, ignoreCase = true) }
             }
         }
 

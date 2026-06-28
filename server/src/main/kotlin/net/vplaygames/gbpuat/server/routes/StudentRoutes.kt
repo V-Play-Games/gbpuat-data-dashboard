@@ -1,9 +1,9 @@
 package net.vplaygames.gbpuat.server.routes
 
-import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
 import net.vplaygames.gbpuat.server.index.SearchIndex
 
 fun Route.studentRoutes() {
@@ -17,7 +17,8 @@ fun Route.studentRoutes() {
 
         // 1. Initial set of student IDs based on query
         var filteredList = if (query.isNotBlank()) {
-            val queryTokens = query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
+            val queryTokens =
+                query.lowercase().split(Regex("[^a-zA-Z0-9]+")).filter { it.isNotEmpty() }
             var matchingIds: Set<String>? = null
             for (token in queryTokens) {
                 // Find keys in inverted index that start with this token

@@ -1,19 +1,31 @@
 package net.vplaygames.gbpuat.server
 
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
-import io.ktor.server.application.*
-import io.ktor.server.engine.*
-import io.ktor.server.netty.*
-import io.ktor.server.plugins.calllogging.*
-import io.ktor.server.plugins.contentnegotiation.*
-import io.ktor.server.plugins.cors.routing.*
-import io.ktor.server.plugins.statuspages.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.routing
 import net.vplaygames.gbpuat.server.data.DataStore
 import net.vplaygames.gbpuat.server.index.SearchIndex
-import net.vplaygames.gbpuat.server.routes.*
+import net.vplaygames.gbpuat.server.routes.collegeRoutes
+import net.vplaygames.gbpuat.server.routes.courseRoutes
+import net.vplaygames.gbpuat.server.routes.departmentRoutes
+import net.vplaygames.gbpuat.server.routes.examRoutes
+import net.vplaygames.gbpuat.server.routes.facultyRoutes
+import net.vplaygames.gbpuat.server.routes.roomRoutes
+import net.vplaygames.gbpuat.server.routes.searchRoutes
+import net.vplaygames.gbpuat.server.routes.studentRoutes
 
 fun main() {
     embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
@@ -64,7 +76,7 @@ fun Application.module() {
         get("/") {
             call.respondText("GBPUAT Ktor Server is Running!", contentType = ContentType.Text.Plain)
         }
-        
+
         searchRoutes()
         studentRoutes()
         examRoutes()

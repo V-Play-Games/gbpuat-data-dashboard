@@ -22,6 +22,7 @@ dependencies {
 
     // Ktor Server
     implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.caching.headers)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.call.logging)

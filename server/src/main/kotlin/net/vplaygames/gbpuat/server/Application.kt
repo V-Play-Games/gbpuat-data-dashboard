@@ -3,11 +3,14 @@ package net.vplaygames.gbpuat.server
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.CacheControl
+import io.ktor.http.content.CachingOptions
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.cachingheaders.CachingHeaders
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
@@ -52,6 +55,17 @@ fun Application.module() {
     // 3. Install Features
     install(ContentNegotiation) {
         json()
+    }
+
+    install(CachingHeaders) {
+        options { _, outgoingContent ->
+            val contentType = outgoingContent.contentType?.withoutParameters()
+            if (contentType?.contentType == "application" && contentType.contentSubtype == "json") {
+                CachingOptions(CacheControl.MaxAge(maxAgeSeconds = 3600))
+            } else {
+                null
+            }
+        }
     }
 
     install(CORS) {

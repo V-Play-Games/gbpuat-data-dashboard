@@ -15,11 +15,15 @@ import net.vplaygames.gbpuat.model.College
 fun CollegeListScreen(
     onCollegeClick: (String) -> Unit
 ) {
-    var colleges by remember { mutableStateOf(emptyList<College>()) }
-    var isLoading by remember { mutableStateOf(true) }
+    val cachedColleges = remember { Repository.getCachedColleges() }
+    var colleges by remember(cachedColleges) { mutableStateOf(cachedColleges ?: emptyList()) }
+    var isLoading by remember(cachedColleges) { mutableStateOf(cachedColleges == null) }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        if (cachedColleges == null) {
+            isLoading = true
+        }
         try {
             colleges = Repository.getColleges()
             isLoading = false

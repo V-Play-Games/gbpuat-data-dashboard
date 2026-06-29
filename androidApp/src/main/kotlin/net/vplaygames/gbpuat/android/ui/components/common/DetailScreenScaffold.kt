@@ -60,79 +60,77 @@ fun <T> DetailScreenScaffold(
     val isDark = isSystemInDarkTheme()
     val textPrimary = if (isDark) Color.White else Color.Black
 
-    FluidGradientBackground {
-        Scaffold(
-            containerColor = Color.Transparent
-        ) { paddingValues ->
-            when {
-                isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = GlowRed)
+    Scaffold(
+        containerColor = Color.Transparent
+    ) { paddingValues ->
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = GlowRed)
+                }
+            }
+
+            error != null -> {
+                ErrorState(message = error, onRetry = onBack)
+            }
+
+            data != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            top = paddingValues.calculateTopPadding(),
+                            bottom = 0.dp
+                        )
+                ) {
+                    // Back button header row — shared across all detail screens
+                    val buttonBg = if (isDark) {
+                        Color.White.copy(alpha = 0.08f)
+                    } else {
+                        Color.Black.copy(alpha = 0.04f)
                     }
-                }
-
-                error != null -> {
-                    ErrorState(message = error, onRetry = onBack)
-                }
-
-                data != null -> {
-                    Column(
+                    Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                top = paddingValues.calculateTopPadding(),
-                                bottom = 0.dp
-                            )
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Back button header row — shared across all detail screens
-                        val buttonBg = if (isDark) {
-                            Color.White.copy(alpha = 0.08f)
-                        } else {
-                            Color.Black.copy(alpha = 0.04f)
-                        }
-                        Row(
+                        IconButton(
+                            onClick = onBack,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(buttonBg)
                         ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(buttonBg)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back",
-                                    tint = textPrimary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = textPrimary
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = textPrimary
                             )
                         }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = textPrimary
+                        )
+                    }
 
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = 16.dp,
-                                bottom = paddingValues.calculateBottomPadding() + 16.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            content(data)
-                        }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 16.dp,
+                            bottom = paddingValues.calculateBottomPadding() + 16.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        content(data)
                     }
                 }
             }

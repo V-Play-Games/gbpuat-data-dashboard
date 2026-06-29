@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,12 +25,21 @@ import kotlin.time.Duration.Companion.milliseconds
 fun GlobalSearchScreen(
     onNavigateToDetail: (SearchResultType, String) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf<SearchResultType?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedType by rememberSaveable { mutableStateOf<SearchResultType?>(null) }
 
-    var isLoading by remember { mutableStateOf(false) }
+    val cachedResults = remember(query, selectedType) {
+        if (query.isBlank()) emptyList()
+        else Repository.getCachedSearch(query, selectedType?.let { setOf(it) }, limit = 50)
+    }
+
+    var searchResults by remember(cachedResults) {
+        mutableStateOf(cachedResults ?: emptyList())
+    }
+    var isLoading by remember(cachedResults) {
+        mutableStateOf(!query.isBlank() && cachedResults == null)
+    }
     var error by remember { mutableStateOf<String?>(null) }
-    var searchResults by remember { mutableStateOf(emptyList<SearchResult>()) }
 
     // Debounced search logic
     LaunchedEffect(query, selectedType) {
@@ -40,7 +50,9 @@ fun GlobalSearchScreen(
             return@LaunchedEffect
         }
 
-        isLoading = true
+        if (cachedResults == null) {
+            isLoading = true
+        }
         error = null
         delay(300.milliseconds) // 300ms debounce
         try {

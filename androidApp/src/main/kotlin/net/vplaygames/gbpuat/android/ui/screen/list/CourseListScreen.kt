@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,11 +25,22 @@ import net.vplaygames.gbpuat.model.Course
 fun CourseListScreen(
     onCourseClick: (String) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
-    var selectedCollege by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedCollege by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var courses by remember { mutableStateOf(emptyList<Course>()) }
-    var isLoading by remember { mutableStateOf(false) }
+    val cachedCourses = remember(query, selectedCollege) {
+        Repository.getCachedCourses(
+            collegeId = selectedCollege,
+            query = query.ifBlank { null }
+        )
+    }
+
+    var courses by remember(cachedCourses) {
+        mutableStateOf(cachedCourses ?: emptyList())
+    }
+    var isLoading by remember(cachedCourses) {
+        mutableStateOf(cachedCourses == null)
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     val collegeOptions = listOf(
@@ -42,7 +54,9 @@ fun CourseListScreen(
     )
 
     LaunchedEffect(query, selectedCollege) {
-        isLoading = true
+        if (cachedCourses == null) {
+            isLoading = true
+        }
         error = null
         try {
             courses = Repository.getCourses(

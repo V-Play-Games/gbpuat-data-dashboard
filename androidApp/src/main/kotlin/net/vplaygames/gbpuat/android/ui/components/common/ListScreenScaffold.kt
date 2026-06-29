@@ -57,44 +57,28 @@ fun <T> ListScreenScaffold(
 ) {
     val isDark = isSystemInDarkTheme()
 
-    FluidGradientBackground {
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = { Text(title, fontWeight = FontWeight.Bold) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        titleContentColor = if (isDark) Color.White else Color.Black
-                    )
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            TopAppBar(
+                title = { Text(title, fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = if (isDark) Color.White else Color.Black
                 )
-            }
-        ) { paddingValues ->
-            val hasHeader = searchContent != null || filterContent != null
+            )
+        }
+    ) { paddingValues ->
+        val hasHeader = searchContent != null || filterContent != null
 
-            if (hasHeader) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = paddingValues.calculateTopPadding() - 20.dp)
-                ) {
-                    searchContent?.invoke()
-                    filterContent?.invoke()
-                    ListBody(
-                        isLoading = isLoading,
-                        error = error,
-                        items = items,
-                        onRetry = onRetry,
-                        emptyMessage = emptyMessage,
-                        shimmerCount = shimmerCount,
-                        listSpacing = listSpacing,
-                        hasBottomNavBar = hasBottomNavBar,
-                        paddingValues = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
-                        applyPaddingToColumn = false,
-                        itemContent = itemContent
-                    )
-                }
-            } else {
+        if (hasHeader) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding() - 20.dp)
+            ) {
+                searchContent?.invoke()
+                filterContent?.invoke()
                 ListBody(
                     isLoading = isLoading,
                     error = error,
@@ -104,11 +88,25 @@ fun <T> ListScreenScaffold(
                     shimmerCount = shimmerCount,
                     listSpacing = listSpacing,
                     hasBottomNavBar = hasBottomNavBar,
-                    paddingValues = paddingValues,
-                    applyPaddingToColumn = true,
+                    paddingValues = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
+                    applyPaddingToColumn = false,
                     itemContent = itemContent
                 )
             }
+        } else {
+            ListBody(
+                isLoading = isLoading,
+                error = error,
+                items = items,
+                onRetry = onRetry,
+                emptyMessage = emptyMessage,
+                shimmerCount = shimmerCount,
+                listSpacing = listSpacing,
+                hasBottomNavBar = hasBottomNavBar,
+                paddingValues = paddingValues,
+                applyPaddingToColumn = true,
+                itemContent = itemContent
+            )
         }
     }
 }

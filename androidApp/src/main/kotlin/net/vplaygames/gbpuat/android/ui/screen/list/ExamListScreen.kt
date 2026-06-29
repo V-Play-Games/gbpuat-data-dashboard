@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,18 +25,32 @@ import net.vplaygames.gbpuat.model.Exam
 fun ExamListScreen(
     onExamClick: (String) -> Unit
 ) {
-    var selectedSem by remember { mutableStateOf<String?>(null) }
-    var selectedDate by remember { mutableStateOf<String?>(null) }
+    var selectedSem by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var exams by remember { mutableStateOf(emptyList<Exam>()) }
-    var isLoading by remember { mutableStateOf(false) }
+    val cachedExams = remember(selectedSem, selectedDate) {
+        Repository.getCachedExams(
+            date = selectedDate,
+            semester = selectedSem,
+            limit = 50
+        )
+    }
+
+    var exams by remember(cachedExams) {
+        mutableStateOf(cachedExams ?: emptyList())
+    }
+    var isLoading by remember(cachedExams) {
+        mutableStateOf(cachedExams == null)
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     val isDark = isSystemInDarkTheme()
     val semOptions = listOf("I Sem", "II Sem")
 
     LaunchedEffect(selectedSem, selectedDate) {
-        isLoading = true
+        if (cachedExams == null) {
+            isLoading = true
+        }
         error = null
         try {
             exams = Repository.getExams(

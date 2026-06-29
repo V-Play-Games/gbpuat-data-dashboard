@@ -6,10 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -26,15 +23,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GBPUATTheme {
-                var currentTab by rememberSaveable { mutableStateOf(NavigationTab.SEARCH) }
-
                 val backstack = rememberNavBackStack(ScreenKey.Search)
+
+                val tabs = NavigationTab.entries
+                val topLevelKeys = tabs.map { it.key }
+
+                // Derive currentTab from backstack history
+                val currentTab = remember(backstack.toList()) {
+                    backstack.lastOrNull { it in topLevelKeys }
+                        ?.let { key -> tabs.find { it.key == key } }
+                        ?: NavigationTab.SEARCH
+                }
 
                 val currentKey = backstack.lastOrNull()
 
                 // Display bottom navigation only on top-level list screens
-                val tabs = NavigationTab.entries
-                val topLevelKeys = tabs.map { it.key }
                 val showBottomBar = currentKey in topLevelKeys
 
                 FluidGradientBackground {
@@ -44,8 +47,6 @@ class MainActivity : ComponentActivity() {
                             onBack = {
                                 if (backstack.size > 1) {
                                     backstack.removeAt(backstack.size - 1)
-                                } else if (currentTab != NavigationTab.SEARCH) {
-                                    currentTab = NavigationTab.SEARCH
                                 } else {
                                     finish()
                                 }
@@ -59,7 +60,6 @@ class MainActivity : ComponentActivity() {
                                 onTabSelected = { tab ->
                                     if (currentTab != tab) {
                                         backstack.add(tab.key)
-                                        currentTab = tab
                                     }
                                 },
                                 modifier = Modifier.align(Alignment.BottomCenter)

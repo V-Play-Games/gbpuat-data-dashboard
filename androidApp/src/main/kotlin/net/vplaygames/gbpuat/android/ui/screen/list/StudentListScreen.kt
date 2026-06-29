@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,11 +26,23 @@ import net.vplaygames.gbpuat.model.ConsolidatedStudent
 fun StudentListScreen(
     onStudentClick: (String) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
-    var selectedBatch by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedBatch by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var students by remember { mutableStateOf(emptyList<ConsolidatedStudent>()) }
-    var isLoading by remember { mutableStateOf(false) }
+    val cachedStudents = remember(query, selectedBatch) {
+        Repository.getCachedStudents(
+            query = query.ifBlank { null },
+            batch = selectedBatch,
+            limit = 50
+        )
+    }
+
+    var students by remember(cachedStudents) {
+        mutableStateOf(cachedStudents ?: emptyList())
+    }
+    var isLoading by remember(cachedStudents) {
+        mutableStateOf(cachedStudents == null)
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     val isDark = isSystemInDarkTheme()
@@ -40,7 +53,9 @@ fun StudentListScreen(
     )
 
     LaunchedEffect(query, selectedBatch) {
-        isLoading = true
+        if (cachedStudents == null) {
+            isLoading = true
+        }
         error = null
         try {
             students = Repository.getStudents(

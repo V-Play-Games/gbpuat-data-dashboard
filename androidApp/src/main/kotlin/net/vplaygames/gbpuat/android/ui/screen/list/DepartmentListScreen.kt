@@ -15,11 +15,15 @@ import net.vplaygames.gbpuat.model.Department
 fun DepartmentListScreen(
     onDepartmentClick: (String) -> Unit
 ) {
-    var departments by remember { mutableStateOf(emptyList<Department>()) }
-    var isLoading by remember { mutableStateOf(true) }
+    val cachedDepts = remember { Repository.getCachedDepartments() }
+    var departments by remember(cachedDepts) { mutableStateOf(cachedDepts ?: emptyList()) }
+    var isLoading by remember(cachedDepts) { mutableStateOf(cachedDepts == null) }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        if (cachedDepts == null) {
+            isLoading = true
+        }
         try {
             departments = Repository.getDepartments()
             isLoading = false

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,13 +20,27 @@ import net.vplaygames.gbpuat.model.Faculty
 fun FacultyListScreen(
     onFacultyClick: (String) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
-    var facultyList by remember { mutableStateOf(emptyList<Faculty>()) }
-    var isLoading by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+
+    val cachedFaculty = remember(query) {
+        Repository.getCachedFaculty(
+            query = query.ifBlank { null },
+            limit = 100
+        )
+    }
+
+    var facultyList by remember(cachedFaculty) {
+        mutableStateOf(cachedFaculty ?: emptyList())
+    }
+    var isLoading by remember(cachedFaculty) {
+        mutableStateOf(cachedFaculty == null)
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(query) {
-        isLoading = true
+        if (cachedFaculty == null) {
+            isLoading = true
+        }
         error = null
         try {
             facultyList = Repository.getFaculty(

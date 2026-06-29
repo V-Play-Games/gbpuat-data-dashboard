@@ -27,11 +27,15 @@ sealed interface RoomListItem {
 fun RoomListScreen(
     onRoomClick: (String) -> Unit
 ) {
-    var rooms by remember { mutableStateOf(emptyList<Room>()) }
-    var isLoading by remember { mutableStateOf(true) }
+    val cachedRooms = remember { Repository.getCachedRooms() }
+    var rooms by remember(cachedRooms) { mutableStateOf(cachedRooms ?: emptyList()) }
+    var isLoading by remember(cachedRooms) { mutableStateOf(cachedRooms == null) }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        if (cachedRooms == null) {
+            isLoading = true
+        }
         try {
             rooms = Repository.getRooms()
             isLoading = false

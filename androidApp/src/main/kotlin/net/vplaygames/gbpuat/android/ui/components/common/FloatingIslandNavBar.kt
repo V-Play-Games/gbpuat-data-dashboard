@@ -3,21 +3,18 @@ package net.vplaygames.gbpuat.android.ui.components.common
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -29,7 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +52,8 @@ fun FloatingIslandNavBar(
 ) {
     val isDark = isSystemInDarkTheme()
     val containerBg = if (isDark) SurfaceGlass else SurfaceGlassLight
-    val borderStrokeColor = if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
+    val borderStrokeColor =
+        if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
     val fadeColor = if (isDark) BackgroundDark else Background
 
     // Outer Box: receives the caller's modifier (e.g. align(BottomCenter))
@@ -94,69 +93,79 @@ fun FloatingIslandNavBar(
             contentAlignment = Alignment.Center
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { tab ->
-                    val isSelected = currentTab == tab
-                    val interactionSource = remember { MutableInteractionSource() }
-
-                    val animatedIconColor = animateColorAsState(
-                        targetValue = if (isSelected) GlowRed else (if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)),
-                        animationSpec = tween(300),
-                        label = "icon_color"
-                    )
-
-                    val pillBgColor = if (isSelected) {
-                        GlowRed.copy(alpha = 0.12f)
-                    } else {
-                        Color.Transparent
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(pillBgColor)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                                onClick = { onTabSelected(tab) }
-                            )
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label,
-                                tint = animatedIconColor.value,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            AnimatedVisibility(
-                                visible = isSelected,
-                                enter = fadeIn(animationSpec = tween(200)),
-                                exit = fadeOut(animationSpec = tween(200))
-                            ) {
-                                Row {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = tab.label,
-                                        color = GlowRed,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                        }
+                    key(tab.name) {
+                        NavBarTabItem(
+                            tab = tab,
+                            isSelected = currentTab == tab,
+                            isDark = isDark,
+                            onClick = { onTabSelected(tab) }
+                        )
                     }
                 }
             }
         } // end pill Box
     } // end outer Box
+}
+
+@Composable
+private fun NavBarTabItem(
+    tab: NavigationTab,
+    isSelected: Boolean,
+    isDark: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val animatedIconColor by animateColorAsState(
+        targetValue = if (isSelected) GlowRed else (if (isDark) Color(0xFF9CA3AF) else Color(
+            0xFF6B7280
+        )),
+        animationSpec = tween(300),
+        label = "icon_color"
+    )
+
+    val animatedPillBgColor by animateColorAsState(
+        targetValue = if (isSelected) GlowRed.copy(alpha = 0.12f) else Color.Transparent,
+        animationSpec = tween(300),
+        label = "pill_bg_color"
+    )
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(animatedPillBgColor)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = tab.icon,
+                contentDescription = tab.label,
+                tint = animatedIconColor,
+                modifier = Modifier.size(24.dp)
+            )
+            AnimatedVisibility(visible = isSelected) {
+                Row {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = tab.label,
+                        color = GlowRed,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
 }

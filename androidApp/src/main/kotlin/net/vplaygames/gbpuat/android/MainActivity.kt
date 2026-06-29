@@ -4,11 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.rememberNavBackStack
 import net.vplaygames.gbpuat.android.navigation.AppNavigation
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
@@ -40,6 +46,14 @@ class MainActivity : ComponentActivity() {
                 // Display bottom navigation only on top-level list screens
                 val showBottomBar = currentKey in topLevelKeys
 
+                // Animate bottom bar offset to slide down when not on a top-level list screen.
+                // This keeps FloatingIslandNavBar in the composition tree, preserving its scroll state!
+                val bottomBarOffset by animateDpAsState(
+                    targetValue = if (showBottomBar) 0.dp else 120.dp,
+                    animationSpec = tween(400),
+                    label = "bottom_bar_offset"
+                )
+
                 FluidGradientBackground {
                     Box(modifier = Modifier.fillMaxSize()) {
                         AppNavigation(
@@ -53,22 +67,23 @@ class MainActivity : ComponentActivity() {
                             }
                         )
 
-                        if (showBottomBar) {
-                            FloatingIslandNavBar(
-                                tabs = tabs,
-                                currentTab = currentTab,
-                                onTabSelected = { tab ->
-                                    if (currentTab != tab) {
-                                        backstack.add(tab.key)
-                                    }
-                                },
-                                modifier = Modifier.align(Alignment.BottomCenter)
-                            )
-                        }
+                        FloatingIslandNavBar(
+                            tabs = tabs,
+                            currentTab = currentTab,
+                            onTabSelected = { tab ->
+                                if (currentTab != tab) {
+                                    backstack.add(tab.key)
+                                }
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .offset { IntOffset(x = 0, y = bottomBarOffset.roundToPx()) }
+                        )
                     }
                 }
             }
         }
     }
 }
+
 

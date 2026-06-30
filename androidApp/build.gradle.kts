@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "net.vplaygames.gbpuat.android"
-        minSdk = 26
+        minSdk = 32
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -59,5 +59,6 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.extended)
+    implementation(libs.backdrop)
     debugImplementation(libs.compose.ui.tooling)
 }

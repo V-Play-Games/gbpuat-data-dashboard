@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.kashif_e.backdrop.backdrops.layerBackdrop
+import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import net.vplaygames.gbpuat.android.navigation.AppNavigation
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
 import net.vplaygames.gbpuat.android.navigation.ScreenKey
@@ -27,8 +29,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.isNavigationBarContrastEnforced = false
         setContent {
             GBPUATTheme {
+                val backdrop = rememberLayerBackdrop()
                 val backstack = rememberNavBackStack(ScreenKey.Search)
 
                 val tabs = NavigationTab.entries
@@ -56,18 +60,25 @@ class MainActivity : ComponentActivity() {
 
                 FluidGradientBackground {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        AppNavigation(
-                            backStack = backstack,
-                            onBack = {
-                                if (backstack.size > 1) {
-                                    backstack.removeAt(backstack.size - 1)
-                                } else {
-                                    finish()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .layerBackdrop(backdrop)
+                        ) {
+                            AppNavigation(
+                                backStack = backstack,
+                                onBack = {
+                                    if (backstack.size > 1) {
+                                        backstack.removeAt(backstack.size - 1)
+                                    } else {
+                                        finish()
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
 
                         FloatingIslandNavBar(
+                            backdrop = backdrop,
                             tabs = tabs,
                             currentTab = currentTab,
                             onTabSelected = { tab ->

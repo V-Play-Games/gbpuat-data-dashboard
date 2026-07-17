@@ -6,11 +6,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import net.vplaygames.gbpuat.android.data.Repository
 import net.vplaygames.gbpuat.android.ui.components.common.FilterChipRow
 import net.vplaygames.gbpuat.android.ui.components.common.FluidSearchField
@@ -30,7 +32,7 @@ fun GlobalSearchScreen(
 
     val cachedResults = remember(query, selectedType) {
         if (query.isBlank()) emptyList()
-        else Repository.getCachedSearch(query, selectedType?.let { setOf(it) }, limit = 50)
+        else Repository.getCachedSearch(query, selectedType?.let { setOf(it) }, limit = 50, offset = 0)
     }
 
     var searchResults by remember(cachedResults) {
@@ -40,6 +42,11 @@ fun GlobalSearchScreen(
         mutableStateOf(!query.isBlank() && cachedResults == null)
     }
     var error by remember { mutableStateOf<String?>(null) }
+
+    var offset by rememberSaveable(query, selectedType) { mutableStateOf(0) }
+    var hasMore by rememberSaveable(query, selectedType) { mutableStateOf(true) }
+    var isLoadingMore by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     // Debounced search logic
     LaunchedEffect(query, selectedType) {
@@ -57,7 +64,10 @@ fun GlobalSearchScreen(
         delay(300.milliseconds) // 300ms debounce
         try {
             val types = if (selectedType != null) setOf(selectedType!!) else null
-            searchResults = Repository.search(query, types, limit = 50)
+            val result = Repository.search(query, types, limit = 50, offset = 0)
+            searchResults = result
+            offset = result.size
+            hasMore = result.size == 50
             isLoading = false
         } catch (e: Exception) {
             isLoading = false
@@ -74,6 +84,25 @@ fun GlobalSearchScreen(
         shimmerCount = 5,
         listSpacing = 8,
         hasBottomNavBar = true,
+        isLoadingMore = isLoadingMore,
+        onLoadMore = {
+            if (!isLoading && !isLoadingMore && hasMore && query.isNotBlank()) {
+                isLoadingMore = true
+                scope.launch {
+                    try {
+                        val types = if (selectedType != null) setOf(selectedType!!) else null
+                        val result = Repository.search(query, types, limit = 50, offset = offset)
+                        searchResults = searchResults + result
+                        offset += result.size
+                        hasMore = result.size == 50
+                    } catch (e: Exception) {
+                        // ignore
+                    } finally {
+                        isLoadingMore = false
+                    }
+                }
+            }
+        },
         onRetry = {
             val currentQuery = query
             query = ""

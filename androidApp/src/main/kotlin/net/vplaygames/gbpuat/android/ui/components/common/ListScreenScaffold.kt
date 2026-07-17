@@ -1,15 +1,25 @@
 package net.vplaygames.gbpuat.android.ui.components.common
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -17,12 +27,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import net.vplaygames.gbpuat.android.ui.theme.FluidGradientBackground
+import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlass
+import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlassLight
 
 /**
  * Generic scaffold for list screens.
@@ -51,6 +64,8 @@ fun <T> ListScreenScaffold(
     shimmerCount: Int = 5,
     listSpacing: Int = 8,
     hasBottomNavBar: Boolean = false,
+    isLoadingMore: Boolean = false,
+    onLoadMore: (() -> Unit)? = null,
     searchContent: @Composable (() -> Unit)? = null,
     filterContent: @Composable (() -> Unit)? = null,
     itemContent: @Composable LazyItemScope.(T) -> Unit
@@ -90,6 +105,8 @@ fun <T> ListScreenScaffold(
                     hasBottomNavBar = hasBottomNavBar,
                     paddingValues = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
                     applyPaddingToColumn = false,
+                    isLoadingMore = isLoadingMore,
+                    onLoadMore = onLoadMore,
                     itemContent = itemContent
                 )
             }
@@ -105,6 +122,8 @@ fun <T> ListScreenScaffold(
                 hasBottomNavBar = hasBottomNavBar,
                 paddingValues = paddingValues,
                 applyPaddingToColumn = true,
+                isLoadingMore = isLoadingMore,
+                onLoadMore = onLoadMore,
                 itemContent = itemContent
             )
         }
@@ -123,6 +142,8 @@ private fun <T> ListBody(
     hasBottomNavBar: Boolean,
     paddingValues: PaddingValues,
     applyPaddingToColumn: Boolean,
+    isLoadingMore: Boolean,
+    onLoadMore: (() -> Unit)?,
     itemContent: @Composable LazyItemScope.(T) -> Unit
 ) {
     val isDark = isSystemInDarkTheme()
@@ -167,7 +188,6 @@ private fun <T> ListBody(
                 paddingValues.calculateBottomPadding() + 16.dp
             }
 
-
             LazyColumn(
                 modifier = columnModifier,
                 contentPadding = PaddingValues(
@@ -178,7 +198,65 @@ private fun <T> ListBody(
                 ),
                 verticalArrangement = Arrangement.spacedBy(listSpacing.dp)
             ) {
-                items(items, itemContent = itemContent)
+                itemsIndexed(items) { index, item ->
+                    itemContent(item)
+                    if (index >= items.size - 3) {
+                        LaunchedEffect(items.size) {
+                            onLoadMore?.invoke()
+                        }
+                    }
+                }
+                if (isLoadingMore) {
+                    item {
+                        ShimmerSingleCard()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShimmerSingleCard() {
+    val isDark = isSystemInDarkTheme()
+    val bg = if (isDark) SurfaceGlass else SurfaceGlassLight
+    val borderStroke = BorderStroke(
+        1.dp,
+        if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(bg)
+            .border(borderStroke, RoundedCornerShape(20.dp))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ShimmerItem(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShimmerItem(
+                    modifier = Modifier
+                        .height(20.dp)
+                        .fillMaxWidth(0.6f)
+                        .clip(RoundedCornerShape(4.dp))
+                )
+                ShimmerItem(
+                    modifier = Modifier
+                        .height(14.dp)
+                        .fillMaxWidth(0.4f)
+                        .clip(RoundedCornerShape(4.dp))
+                )
             }
         }
     }

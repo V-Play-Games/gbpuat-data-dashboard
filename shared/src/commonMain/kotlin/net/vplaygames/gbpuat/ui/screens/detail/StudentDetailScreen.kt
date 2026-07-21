@@ -2,8 +2,7 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDualDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.student.ExamScheduleItem
 import net.vplaygames.gbpuat.ui.components.student.ProfileCard
 
@@ -15,27 +14,14 @@ fun StudentDetailScreen(
     onNavigateToFaculty: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        student,
-        exams,
-        isLoading,
-        error
-    ) = rememberDualDetailState(studentId) {
-        val detail = Repository.getStudentDetail(studentId)
-        val studentExams = Repository.getStudentExams(studentId)
-        detail to studentExams
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "Student Profile",
-        isLoading = isLoading,
-        error = error,
-        data = student,
+        key = studentId,
+        dataFetcher = { Repository.getStudentDetail(it) },
+        itemsFetcher = { Repository.getStudentExams(it) },
         onBack = onBack,
         header = { s -> ProfileCard(student = s) },
-        sectionTitle = "Exam Schedule",
-        items = { exams },
-        emptyMessage = "No exams scheduled for this student."
+        sectionTitle = "Exam Schedule"
     ) { allocation ->
         ExamScheduleItem(
             allocation = allocation,

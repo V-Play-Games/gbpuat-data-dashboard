@@ -2,8 +2,7 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.exam.AllocationCard
 import net.vplaygames.gbpuat.ui.components.exam.ExamHeaderCard
 
@@ -16,24 +15,14 @@ fun ExamDetailScreen(
     onNavigateToStudent: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        exam,
-        isLoading,
-        error
-    ) = rememberDetailState(examId) {
-        Repository.getExamDetail(examId)
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "Exam Allocation Info",
-        isLoading = isLoading,
-        error = error,
-        data = exam,
+        key = examId,
+        dataFetcher = { Repository.getExamDetail(it) },
         onBack = onBack,
         header = { e -> ExamHeaderCard(exam = e, onNavigateToCourse = onNavigateToCourse) },
         sectionTitle = "Seating Allocations",
-        items = { it.allocations },
-        emptyMessage = "No allocations listed."
+        items = { it.allocations }
     ) { allocation ->
         AllocationCard(
             allocation = allocation,

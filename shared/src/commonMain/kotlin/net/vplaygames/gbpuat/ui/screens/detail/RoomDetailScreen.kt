@@ -2,8 +2,7 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDualDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.room.RoomHeaderCard
 import net.vplaygames.gbpuat.ui.components.room.RoomScheduleItem
 
@@ -15,27 +14,14 @@ fun RoomDetailScreen(
     onNavigateToFaculty: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        room,
-        schedule,
-        isLoading,
-        error
-    ) = rememberDualDetailState(roomId) {
-        val detail = Repository.getRoomDetail(roomId)
-        val roomSchedule = Repository.getRoomSchedule(roomId)
-        detail to roomSchedule
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "Room Details",
-        isLoading = isLoading,
-        error = error,
-        data = room,
+        key = roomId,
+        dataFetcher = { Repository.getRoomDetail(it) },
+        itemsFetcher = { Repository.getRoomSchedule(it) },
         onBack = onBack,
         header = { r -> RoomHeaderCard(room = r) },
-        sectionTitle = "Room Schedule Timeline",
-        items = { schedule },
-        emptyMessage = "No exams scheduled in this room."
+        sectionTitle = "Room Schedule Timeline"
     ) { slot ->
         RoomScheduleItem(
             slot = slot,

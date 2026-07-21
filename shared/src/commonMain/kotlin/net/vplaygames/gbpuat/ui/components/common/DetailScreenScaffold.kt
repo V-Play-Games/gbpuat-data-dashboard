@@ -2,30 +2,14 @@ package net.vplaygames.gbpuat.ui.components.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,21 +19,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.theme.GlowRed
 
-/**
- * Generic scaffold for detail screens.
- *
- * Handles the loading spinner, error state, and the back-button header row.
- * The [content] lambda receives the non-null [data] and a [LazyListScope] receiver so
- * callers can add items directly to the inner LazyColumn.
- */
 @Composable
-fun <T> DetailScreenScaffold(
+fun <T, I> DetailScreenScaffold(
     title: String,
     isLoading: Boolean,
     error: String?,
     data: T?,
     onBack: () -> Unit,
-    content: LazyListScope.(T) -> Unit
+    header: @Composable (T) -> Unit,
+    sectionTitle: String,
+    items: (T) -> List<I>,
+    emptyMessage: String = "No items found.",
+    itemContent: @Composable LazyItemScope.(I) -> Unit
 ) {
     val isDark = isSystemInDarkTheme()
     val textPrimary = if (isDark) Color.White else Color.Black
@@ -124,7 +105,22 @@ fun <T> DetailScreenScaffold(
                         ),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        content(data)
+                        item {
+                            header(data)
+                        }
+                        item {
+                            DetailSectionHeader(sectionTitle)
+                        }
+                        val list = items(data)
+                        if (list.isEmpty()) {
+                            item {
+                                EmptySectionCard(emptyMessage)
+                            }
+                        } else {
+                            items(list) { item ->
+                                itemContent(item)
+                            }
+                        }
                     }
                 }
             }
@@ -132,40 +128,11 @@ fun <T> DetailScreenScaffold(
     }
 }
 
-/**
- * Extension on [LazyListScope] to add a section header followed by
- * a list of items or an empty state card if the items list is empty.
- */
-fun <I> LazyListScope.detailSection(
-    title: String,
-    items: List<I>,
-    emptyMessage: String = "No items found.",
-    itemContent: @Composable LazyItemScope.(I) -> Unit
-) {
-    item {
-        DetailSectionHeader(title = title)
-    }
-    if (items.isEmpty()) {
-        item {
-            EmptySectionCard(message = emptyMessage)
-        }
-    } else {
-        items(items) { item ->
-            itemContent(item)
-        }
-    }
-}
-
-/**
- * Standardized detail screen scaffold that renders a header card
- * and a single detailed section with items (or an empty card).
- */
 @Composable
-fun <T, I> StandardDetailScreenScaffold(
+fun <T, I> DetailScreenScaffold(
     title: String,
-    isLoading: Boolean,
-    error: String?,
-    data: T?,
+    key: String,
+    dataFetcher: suspend (String) -> T,
     onBack: () -> Unit,
     header: @Composable (T) -> Unit,
     sectionTitle: String,
@@ -173,19 +140,48 @@ fun <T, I> StandardDetailScreenScaffold(
     emptyMessage: String = "No items found.",
     itemContent: @Composable LazyItemScope.(I) -> Unit
 ) {
+    val (data, isLoading, error) = rememberDetailState(key) { dataFetcher(key) }
+
     DetailScreenScaffold(
         title = title,
         isLoading = isLoading,
         error = error,
         data = data,
-        onBack = onBack
-    ) { d ->
-        item { header(d) }
-        detailSection(
-            title = sectionTitle,
-            items = items(data!!),
-            emptyMessage = emptyMessage,
-            itemContent = itemContent
-        )
+        onBack = onBack,
+        header = { header(it) },
+        sectionTitle = sectionTitle,
+        items = { items(it) },
+        emptyMessage = emptyMessage,
+        itemContent = itemContent
+    )
+}
+
+@Composable
+fun <T, I> DetailScreenScaffold(
+    title: String,
+    key: String,
+    dataFetcher: suspend (String) -> T,
+    itemsFetcher: suspend (String) -> List<I>,
+    onBack: () -> Unit,
+    header: @Composable (T) -> Unit,
+    sectionTitle: String,
+    emptyMessage: String = "No items found.",
+    itemContent: @Composable LazyItemScope.(I) -> Unit
+) {
+    val (data, items, isLoading, error) = rememberDualDetailState(key) {
+        dataFetcher(key) to itemsFetcher(key)
     }
+
+    DetailScreenScaffold(
+        title = title,
+        isLoading = isLoading,
+        error = error,
+        data = data,
+        onBack = onBack,
+        header = { header(it) },
+        sectionTitle = sectionTitle,
+        items = { items },
+        emptyMessage = emptyMessage,
+        itemContent = itemContent
+    )
 }

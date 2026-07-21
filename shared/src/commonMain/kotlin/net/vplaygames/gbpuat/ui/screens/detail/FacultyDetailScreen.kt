@@ -2,8 +2,7 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDualDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.faculty.DutyTimelineItem
 import net.vplaygames.gbpuat.ui.components.faculty.FacultyProfileCard
 
@@ -15,22 +14,11 @@ fun FacultyDetailScreen(
     onNavigateToRoom: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        faculty,
-        duties,
-        isLoading,
-        error
-    ) = rememberDualDetailState(facultyId) {
-        val detail = Repository.getFacultyDetail(facultyId)
-        val facultyDuties = Repository.getFacultyDuties(facultyId)
-        detail to facultyDuties
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "Faculty Profile",
-        isLoading = isLoading,
-        error = error,
-        data = faculty,
+        key = facultyId,
+        dataFetcher = { Repository.getFacultyDetail(it) },
+        itemsFetcher = { Repository.getFacultyDuties(it) },
         onBack = onBack,
         header = { f ->
             FacultyProfileCard(
@@ -38,9 +26,7 @@ fun FacultyDetailScreen(
                 onNavigateToDepartment = onNavigateToDepartment
             )
         },
-        sectionTitle = "Invigilation Duties",
-        items = { duties },
-        emptyMessage = "No duties scheduled."
+        sectionTitle = "Invigilation Duties"
     ) { duty ->
         DutyTimelineItem(
             duty = duty,

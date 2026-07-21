@@ -2,8 +2,7 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDualDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.course.CourseExamItem
 import net.vplaygames.gbpuat.ui.components.course.CourseHeaderCard
 
@@ -14,22 +13,11 @@ fun CourseDetailScreen(
     onNavigateToExam: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        course,
-        exams,
-        isLoading,
-        error
-    ) = rememberDualDetailState(courseId) {
-        val detail = Repository.getCourseDetail(courseId)
-        val courseExams = Repository.getExams(courseId = courseId)
-        detail to courseExams
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "Course Info",
-        isLoading = isLoading,
-        error = error,
-        data = course,
+        key = courseId,
+        dataFetcher = { Repository.getCourseDetail(it) },
+        itemsFetcher = { Repository.getExams(it) },
         onBack = onBack,
         header = { c ->
             CourseHeaderCard(
@@ -37,9 +25,7 @@ fun CourseDetailScreen(
                 onNavigateToFaculty = onNavigateToFaculty
             )
         },
-        sectionTitle = "Course Exams",
-        items = { exams },
-        emptyMessage = "No exams scheduled for this course."
+        sectionTitle = "Course Exams"
     ) { exam ->
         CourseExamItem(exam = exam, onClick = { onNavigateToExam(exam.id) })
     }

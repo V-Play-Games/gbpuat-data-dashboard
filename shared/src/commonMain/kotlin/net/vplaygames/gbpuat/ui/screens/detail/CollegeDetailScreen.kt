@@ -4,8 +4,7 @@ import androidx.compose.runtime.Composable
 import net.vplaygames.gbpuat.data.Repository
 import net.vplaygames.gbpuat.ui.components.college.CollegeHeaderCard
 import net.vplaygames.gbpuat.ui.components.college.DepartmentItem
-import net.vplaygames.gbpuat.ui.components.common.StandardDetailScreenScaffold
-import net.vplaygames.gbpuat.ui.components.common.rememberDetailState
+import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 
 @Composable
 fun CollegeDetailScreen(
@@ -13,24 +12,14 @@ fun CollegeDetailScreen(
     onNavigateToDepartment: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val (
-        detail,
-        isLoading,
-        error
-    ) = rememberDetailState(collegeId) {
-        Repository.getCollegeDetail(collegeId)
-    }
-
-    StandardDetailScreenScaffold(
+    DetailScreenScaffold(
         title = "College Details",
-        isLoading = isLoading,
-        error = error,
-        data = detail,
+        key = collegeId,
+        dataFetcher = { Repository.getCollegeDetail(it) },
         onBack = onBack,
         header = { CollegeHeaderCard(it) },
         sectionTitle = "Departments",
-        items = { it.departments },
-        emptyMessage = "No departments associated."
+        items = { it.departments }
     ) { deptId ->
         DepartmentItem(
             deptId = deptId,

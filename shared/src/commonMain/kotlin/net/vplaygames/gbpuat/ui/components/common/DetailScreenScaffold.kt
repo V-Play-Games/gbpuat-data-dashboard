@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,13 +41,6 @@ import net.vplaygames.gbpuat.ui.theme.GlowRed
  * Handles the loading spinner, error state, and the back-button header row.
  * The [content] lambda receives the non-null [data] and a [LazyListScope] receiver so
  * callers can add items directly to the inner LazyColumn.
- *
- * @param title    Header title shown next to the back button.
- * @param isLoading Shows a centered [CircularProgressIndicator] when true.
- * @param error     Shows [ErrorState] (with [onBack] as retry) when non-null.
- * @param data      The resolved data; when null and not loading/error, nothing is shown.
- * @param onBack    Called when the back button is pressed.
- * @param content   Produces LazyColumn items given the non-null [data].
  */
 @Composable
 fun <T> DetailScreenScaffold(
@@ -134,5 +129,63 @@ fun <T> DetailScreenScaffold(
                 }
             }
         }
+    }
+}
+
+/**
+ * Extension on [LazyListScope] to add a section header followed by
+ * a list of items or an empty state card if the items list is empty.
+ */
+fun <I> LazyListScope.detailSection(
+    title: String,
+    items: List<I>,
+    emptyMessage: String = "No items found.",
+    itemContent: @Composable LazyItemScope.(I) -> Unit
+) {
+    item {
+        DetailSectionHeader(title = title)
+    }
+    if (items.isEmpty()) {
+        item {
+            EmptySectionCard(message = emptyMessage)
+        }
+    } else {
+        items(items) { item ->
+            itemContent(item)
+        }
+    }
+}
+
+/**
+ * Standardized detail screen scaffold that renders a header card
+ * and a single detailed section with items (or an empty card).
+ */
+@Composable
+fun <T, I> StandardDetailScreenScaffold(
+    title: String,
+    isLoading: Boolean,
+    error: String?,
+    data: T?,
+    onBack: () -> Unit,
+    header: @Composable (T) -> Unit,
+    sectionTitle: String,
+    items: (T) -> List<I>,
+    emptyMessage: String = "No items found.",
+    itemContent: @Composable LazyItemScope.(I) -> Unit
+) {
+    DetailScreenScaffold(
+        title = title,
+        isLoading = isLoading,
+        error = error,
+        data = data,
+        onBack = onBack
+    ) { d ->
+        item { header(d) }
+        detailSection(
+            title = sectionTitle,
+            items = items(data!!),
+            emptyMessage = emptyMessage,
+            itemContent = itemContent
+        )
     }
 }

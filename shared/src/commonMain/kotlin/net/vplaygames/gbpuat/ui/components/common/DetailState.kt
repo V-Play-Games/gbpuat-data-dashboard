@@ -39,7 +39,7 @@ fun <T> rememberDetailState(
 
 data class DualDetailScreenState<T, U>(
     val primary: T?,
-    val secondary: U,
+    val secondary: List<U>,
     val isLoading: Boolean,
     val error: String?
 )
@@ -47,11 +47,10 @@ data class DualDetailScreenState<T, U>(
 @Composable
 fun <T, U> rememberDualDetailState(
     key: Any?,
-    initialSecondary: U,
-    fetch: suspend () -> Pair<T, U>
+    fetch: suspend () -> Pair<T, List<U>>
 ): DualDetailScreenState<T, U> {
     var primary by remember { mutableStateOf<T?>(null) }
-    var secondary by remember { mutableStateOf(initialSecondary) }
+    var secondary by remember { mutableStateOf(listOf<U>()) }
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 

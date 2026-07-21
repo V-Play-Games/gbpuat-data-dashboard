@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.theme.GlowRed
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> FilterChipRow(
     items: List<T>,

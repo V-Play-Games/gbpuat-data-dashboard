@@ -62,7 +62,7 @@ The Android client features a modern, fluid visual layout built with Material 3:
     *   **Room Detail View**: Shows building location, seating capacity, and a complete chronological room schedule timeline.
     *   **Course, Department, and College Views**: Lists associated departments, courses, and lists of faculty members.
 *   **Navigation Architecture**: Utilizes Android Jetpack **Navigation 3** with type-safe route serialization using Kotlin Serialization.
-*   **User Feedback & Interactivity**: Custom screens feature animated loading shimmers (`ShimmerItem` & `ShimmerCardList`), clean empty-state cards (`EmptySectionCard`), and action-oriented error states with built-in retry hooks.
+*   **User Feedback & Interactivity**: Custom screens feature animated loading shimmers (`ShimmerItem` & `ShimmerCardList`), clean empty-state cards, and action-oriented error states with built-in retry hooks.
 
 ---
 

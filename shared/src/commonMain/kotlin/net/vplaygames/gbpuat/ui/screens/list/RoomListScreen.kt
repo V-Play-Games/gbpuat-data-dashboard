@@ -4,11 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -17,6 +13,7 @@ import net.vplaygames.gbpuat.ui.components.common.ListScreenScaffold
 import net.vplaygames.gbpuat.ui.components.room.RoomCard
 import net.vplaygames.gbpuat.ui.theme.GlowRed
 import net.vplaygames.gbpuat.model.Room
+import net.vplaygames.gbpuat.ui.components.common.rememberSimpleListState
 
 sealed interface RoomListItem {
     data class Header(val buildingName: String) : RoomListItem
@@ -28,21 +25,10 @@ fun RoomListScreen(
     onRoomClick: (String) -> Unit
 ) {
     val cachedRooms = remember { Repository.getCachedRooms() }
-    var rooms by remember(cachedRooms) { mutableStateOf(cachedRooms ?: emptyList()) }
-    var isLoading by remember(cachedRooms) { mutableStateOf(cachedRooms == null) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(Unit) {
-        if (cachedRooms == null) {
-            isLoading = true
-        }
-        try {
-            rooms = Repository.getRooms()
-            isLoading = false
-        } catch (e: Exception) {
-            isLoading = false
-            error = e.message ?: "Unknown server error"
-        }
+    val (rooms, isLoading, error, onRetry) = rememberSimpleListState(
+        cached = cachedRooms
+    ) {
+        Repository.getRooms()
     }
 
     val flatItems = remember(rooms) {
@@ -56,11 +42,7 @@ fun RoomListScreen(
         isLoading = isLoading,
         error = error,
         items = flatItems,
-        onRetry = {
-            isLoading = true
-            error = null
-            rooms = emptyList()
-        },
+        onRetry = onRetry,
         shimmerCount = 6,
         listSpacing = 16
     ) { item ->

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,6 +16,7 @@ import net.vplaygames.gbpuat.data.Repository
 import net.vplaygames.gbpuat.ui.components.common.FilterChipRow
 import net.vplaygames.gbpuat.ui.components.common.FluidSearchField
 import net.vplaygames.gbpuat.ui.components.common.ListScreenScaffold
+import net.vplaygames.gbpuat.ui.components.common.rememberSimpleListState
 import net.vplaygames.gbpuat.ui.components.course.CourseRow
 import net.vplaygames.gbpuat.ui.theme.GlowRed
 
@@ -34,13 +34,15 @@ fun CourseListScreen(
         )
     }
 
-    var courses by remember(cachedCourses) {
-        mutableStateOf(cachedCourses ?: emptyList())
+    val (courses, isLoading, error, onRetry) = rememberSimpleListState(
+        cached = cachedCourses,
+        query, selectedCollege
+    ) {
+        Repository.getCourses(
+            collegeId = selectedCollege,
+            query = query.ifBlank { null }
+        )
     }
-    var isLoading by remember(cachedCourses) {
-        mutableStateOf(cachedCourses == null)
-    }
-    var error by remember { mutableStateOf<String?>(null) }
 
     val collegeOptions = listOf(
         "college_of_technology" to "Technology",
@@ -52,23 +54,6 @@ fun CourseListScreen(
         "college_of_agribusiness_management" to "Agribusiness"
     )
 
-    LaunchedEffect(query, selectedCollege) {
-        if (cachedCourses == null) {
-            isLoading = true
-        }
-        error = null
-        try {
-            courses = Repository.getCourses(
-                collegeId = selectedCollege,
-                query = query.ifBlank { null }
-            )
-            isLoading = false
-        } catch (e: Exception) {
-            isLoading = false
-            error = e.message ?: "Unknown server error"
-        }
-    }
-
     ListScreenScaffold(
         title = "University Courses",
         isLoading = isLoading,
@@ -77,11 +62,7 @@ fun CourseListScreen(
         emptyMessage = "No courses found.",
         shimmerCount = 5,
         listSpacing = 8,
-        onRetry = {
-            isLoading = true
-            error = null
-            courses = emptyList()
-        },
+        onRetry = onRetry,
         searchContent = {
             FluidSearchField(
                 value = query,

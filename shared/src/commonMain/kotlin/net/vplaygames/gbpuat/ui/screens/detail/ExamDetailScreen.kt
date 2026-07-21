@@ -2,17 +2,13 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import net.vplaygames.gbpuat.data.Repository
 import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.common.DetailSectionHeader
+import net.vplaygames.gbpuat.ui.components.common.EmptySectionCard
+import net.vplaygames.gbpuat.ui.components.common.rememberDetailState
 import net.vplaygames.gbpuat.ui.components.exam.AllocationCard
 import net.vplaygames.gbpuat.ui.components.exam.ExamHeaderCard
-import net.vplaygames.gbpuat.model.Exam
 
 @Composable
 fun ExamDetailScreen(
@@ -23,18 +19,8 @@ fun ExamDetailScreen(
     onNavigateToStudent: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var exam by remember { mutableStateOf<Exam?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(examId) {
-        try {
-            exam = Repository.getExamDetail(examId)
-            isLoading = false
-        } catch (e: Exception) {
-            isLoading = false
-            error = e.message ?: "Unknown server error"
-        }
+    val (exam, isLoading, error) = rememberDetailState(examId) {
+        Repository.getExamDetail(examId)
     }
 
     DetailScreenScaffold(
@@ -52,13 +38,18 @@ fun ExamDetailScreen(
             DetailSectionHeader(title = "Seating Allocations")
         }
 
-        items(e.allocations) { allocation ->
-            AllocationCard(
-                allocation = allocation,
-                onNavigateToRoom = onNavigateToRoom,
-                onNavigateToFaculty = onNavigateToFaculty,
-                onNavigateToStudent = onNavigateToStudent
-            )
-        }
-    }
+        if (e.allocations.isEmpty()) {
+            item {
+                EmptySectionCard(message = "No duties scheduled.")
+            }
+        } else {
+            items(e.allocations) { allocation ->
+                AllocationCard(
+                    allocation = allocation,
+                    onNavigateToRoom = onNavigateToRoom,
+                    onNavigateToFaculty = onNavigateToFaculty,
+                    onNavigateToStudent = onNavigateToStudent
+                )
+            }
+        }    }
 }

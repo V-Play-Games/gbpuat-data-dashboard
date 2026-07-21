@@ -2,19 +2,13 @@ package net.vplaygames.gbpuat.ui.screens.detail
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import net.vplaygames.gbpuat.data.Repository
 import net.vplaygames.gbpuat.ui.components.common.DetailScreenScaffold
 import net.vplaygames.gbpuat.ui.components.common.DetailSectionHeader
 import net.vplaygames.gbpuat.ui.components.common.EmptySectionCard
+import net.vplaygames.gbpuat.ui.components.common.rememberDualDetailState
 import net.vplaygames.gbpuat.ui.components.room.RoomHeaderCard
 import net.vplaygames.gbpuat.ui.components.room.RoomScheduleItem
-import net.vplaygames.gbpuat.api.RoomSlot
-import net.vplaygames.gbpuat.model.Room
 
 @Composable
 fun RoomDetailScreen(
@@ -24,20 +18,13 @@ fun RoomDetailScreen(
     onNavigateToFaculty: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var room by remember { mutableStateOf<Room?>(null) }
-    var schedule by remember { mutableStateOf(emptyList<RoomSlot>()) }
-    var isLoading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(roomId) {
-        try {
-            room = Repository.getRoomDetail(roomId)
-            schedule = Repository.getRoomSchedule(roomId)
-            isLoading = false
-        } catch (e: Exception) {
-            isLoading = false
-            error = e.message ?: "Unknown server error"
-        }
+    val (room, schedule, isLoading, error) = rememberDualDetailState(
+        key = roomId,
+        initialSecondary = emptyList()
+    ) {
+        val detail = Repository.getRoomDetail(roomId)
+        val roomSchedule = Repository.getRoomSchedule(roomId)
+        detail to roomSchedule
     }
 
     DetailScreenScaffold(

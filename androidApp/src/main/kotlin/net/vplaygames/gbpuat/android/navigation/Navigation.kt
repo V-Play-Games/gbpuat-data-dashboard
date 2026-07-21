@@ -15,21 +15,21 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
-import net.vplaygames.gbpuat.android.ui.screen.detail.CollegeDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.CourseDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.DepartmentDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.ExamDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.FacultyDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.GlobalSearchScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.RoomDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.detail.StudentDetailScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.CollegeListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.CourseListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.DepartmentListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.ExamListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.FacultyListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.RoomListScreen
-import net.vplaygames.gbpuat.android.ui.screen.list.StudentListScreen
+import net.vplaygames.gbpuat.ui.screens.detail.CollegeDetailScreen
+import net.vplaygames.gbpuat.ui.screens.detail.CourseDetailScreen
+import net.vplaygames.gbpuat.ui.screens.detail.DepartmentDetailScreen
+import net.vplaygames.gbpuat.ui.screens.detail.ExamDetailScreen
+import net.vplaygames.gbpuat.ui.screens.detail.FacultyDetailScreen
+import net.vplaygames.gbpuat.ui.screens.GlobalSearchScreen
+import net.vplaygames.gbpuat.ui.screens.detail.RoomDetailScreen
+import net.vplaygames.gbpuat.ui.screens.detail.StudentDetailScreen
+import net.vplaygames.gbpuat.ui.screens.list.CollegeListScreen
+import net.vplaygames.gbpuat.ui.screens.list.CourseListScreen
+import net.vplaygames.gbpuat.ui.screens.list.DepartmentListScreen
+import net.vplaygames.gbpuat.ui.screens.list.ExamListScreen
+import net.vplaygames.gbpuat.ui.screens.list.FacultyListScreen
+import net.vplaygames.gbpuat.ui.screens.list.RoomListScreen
+import net.vplaygames.gbpuat.ui.screens.list.StudentListScreen
 import net.vplaygames.gbpuat.search.SearchResultType
 
 @Serializable

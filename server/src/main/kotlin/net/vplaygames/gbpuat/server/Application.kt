@@ -1,6 +1,5 @@
 package net.vplaygames.gbpuat.server
 
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.CacheControl
@@ -16,9 +15,8 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
-import io.ktor.server.response.respondText
-import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
+import io.ktor.server.http.content.staticResources
 import net.vplaygames.gbpuat.server.data.DataStore
 import net.vplaygames.gbpuat.server.index.SearchIndex
 import net.vplaygames.gbpuat.server.routes.collegeRoutes
@@ -86,10 +84,8 @@ fun Application.module() {
 
     // 4. Configure Routing
     routing {
-        // Simple health check route
-        get("/") {
-            call.respondText("GBPUAT Ktor Server is Running!", contentType = ContentType.Text.Plain)
-        }
+        // Serve WasmJS web app static assets
+        staticResources("/", "static", index = "index.html")
 
         searchRoutes()
         studentRoutes()

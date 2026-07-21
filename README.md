@@ -7,9 +7,10 @@ A modern Kotlin Multiplatform (KMP) application designed to search, view, and na
 ## 🏛️ Project Architecture
 
 The workspace is organized into a clean multi-module structure:
-1. **`:shared` (Kotlin Multiplatform)**: Contains common data models (`Student`, `Faculty`, `Room`, `Course`, `Exam`), DTOs, search definitions, and API route endpoints.
-2. **`:server` (Ktor REST API Backend)**: Loads raw university schedules and student profiles from `.data/` into an in-memory prefix trie lookup system, exposing clean HTTP REST endpoints.
-3. **`:androidApp` (Jetpack Compose UI Client)**: A premium Material 3 client app featuring a global debounced search, directories for students, faculty, and rooms, detailed schedules, and connection state handling.
+1. **`:shared` (Kotlin Multiplatform)**: Contains common data models, search definitions, HTTP client wrappers, color/typography design tokens, and Compose Multiplatform screens (lists and details) shared identically across Android and Web.
+2. **`:webApp` (Compose Multiplatform Wasm / Web)**: A WebAssembly (`wasmJs`) web target that renders the shared Compose Multiplatform screens within a responsive browser canvas. Features a custom glassmorphic tab router and state-based navigation.
+3. **`:server` (Ktor REST API & Static Hosting)**: Loads raw schedules, exposes REST endpoints, and hosts the compiled `:webApp` target statically.
+4. **`:androidApp` (Jetpack Compose UI Client)**: A premium Material 3 client app featuring native platform navigation tabs and connection state handling.
 
 ---
 
@@ -18,36 +19,35 @@ The workspace is organized into a clean multi-module structure:
 Before building, ensure you have:
 * **Java Development Kit (JDK)**: JDK 21 or higher. Adoptium Eclipse Temurin JDK is recommended.
 * **Android SDK**: Android API level 34 or higher.
-* **Android Studio / Gradle**: Gradle wrapper (`gradlew.bat` for Windows or `./gradlew` for Unix) is pre-configured.
+* **Node.js**: The Kotlin multiplatform Gradle plugin auto-installs Node.js inside the build folder for compiling and bundling WebAssembly JS targets.
 
 ---
 
-## 🚀 Step 1: Run the Ktor Backend Server
+## 🚀 Running the Web App & Ktor Backend Server
 
-The backend parses the consolidated schedules and runs a lightweight Netty engine on port `8080`.
+The backend runs a Netty engine serving both the REST API endpoints and hosting the compiled WebAssembly frontend statically on port `8080`.
 
 1. Open your terminal at the project root.
-2. Build and run the server using the Gradle wrapper:
+2. Run the server using the Gradle wrapper (which will compile the production bundle of `:webApp` and copy it into the server resources automatically):
    ```powershell
    .\gradlew.bat :server:run
    ```
-3. Once started, you will see a log indicating the server is running. You can verify it by opening your browser or running a GET request:
-   ```bash
-   curl http://localhost:8080/
-   # Returns: "GBPUAT Ktor Server is Running!"
+3. Once started, open your browser and navigate to:
    ```
+   http://localhost:8080/
+   ```
+   You will see the fully responsive Compose Multiplatform web portal, powered by Skia canvas and hardware shaders (via `kashif_e.backdrop`).
 
 ### Key API Endpoints
 * **Global Search**: `GET http://localhost:8080/api/search?q={query}&types={student,exam,faculty,room,course,department,college}`
 * **Student Detail**: `GET http://localhost:8080/api/students/{id}`
-* **Student Exams**: `GET http://localhost:8080/api/students/{id}/exams`
 * **Room Schedule**: `GET http://localhost:8080/api/rooms/{id}/schedule`
 
 ---
 
-## 📱 Step 2: Build & Run the Android Client App
+## 📱 Running the Android Client App
 
-The Android client is pre-configured to fetch data from the host machine using the loopback IP `10.0.2.2:8080` (which automatically routes to `localhost:8080` on the developer machine from the Android Emulator).
+The Android client connects to the backend at the loopback IP `10.0.2.2:8080` when running on an emulator.
 
 ### Build Debug APK
 To package and generate the debug APK without launching it:
@@ -72,6 +72,13 @@ Kotlin Multiplatform & Jetpack Compose builds require a high memory ceiling. If 
 ```properties
 org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m
 ```
+
+### Manual Web Compilation and Bundling
+If you need to compile the production bundle manually to verify changes without starting the server, run:
+```powershell
+.\gradlew.bat :server:copyWebApp
+```
+This forces the production webpack bundling task of `:webApp` and copies `index.html` and the `.wasm` binaries directly into `server/src/main/resources/static/`.
 
 ### Network Communication (Emulator -> Server)
 * If running on the **Android Emulator**, the app connects to the server via `http://10.0.2.2:8080`.

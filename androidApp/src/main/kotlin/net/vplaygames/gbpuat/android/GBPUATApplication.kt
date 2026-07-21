@@ -1,11 +1,11 @@
 package net.vplaygames.gbpuat.android
 
 import android.app.Application
-import net.vplaygames.gbpuat.android.data.ApiClient
+import net.vplaygames.gbpuat.client.ApiClientInitializer
 
 class GBPUATApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        ApiClient.initialize(this)
+        ApiClientInitializer.initialize(this)
     }
 }

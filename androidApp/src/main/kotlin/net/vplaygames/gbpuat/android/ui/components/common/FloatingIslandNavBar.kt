@@ -42,11 +42,11 @@ import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
-import net.vplaygames.gbpuat.android.ui.theme.Background
-import net.vplaygames.gbpuat.android.ui.theme.BackgroundDark
-import net.vplaygames.gbpuat.android.ui.theme.GlowRed
-import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlass
-import net.vplaygames.gbpuat.android.ui.theme.SurfaceGlassLight
+import net.vplaygames.gbpuat.ui.theme.Background
+import net.vplaygames.gbpuat.ui.theme.BackgroundDark
+import net.vplaygames.gbpuat.ui.theme.GlowRed
+import net.vplaygames.gbpuat.ui.theme.SurfaceGlass
+import net.vplaygames.gbpuat.ui.theme.SurfaceGlassLight
 
 @Composable
 fun FloatingIslandNavBar(

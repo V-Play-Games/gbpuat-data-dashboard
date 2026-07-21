@@ -4,8 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import net.vplaygames.gbpuat.search.SearchResult
 import net.vplaygames.gbpuat.search.SearchResultType
-import net.vplaygames.gbpuat.server.index.SearchIndex
-import net.vplaygames.gbpuat.server.index.PrefixTrie
 
 class SearchIndexTest {
     @Test

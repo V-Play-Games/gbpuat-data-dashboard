@@ -42,6 +42,17 @@ application {
     mainClass.set("net.vplaygames.gbpuat.server.ApplicationKt")
 }
 
+val copyWebApp = tasks.register<Copy>("copyWebApp") {
+    dependsOn(":webApp:wasmJsBrowserProductionWebpack")
+    from(project(":webApp").layout.buildDirectory.dir("kotlin-webpack/wasmJs/productionExecutable"))
+    from(project(":webApp").layout.buildDirectory.dir("processedResources/wasmJs/main"))
+    into(layout.projectDirectory.dir("src/main/resources/static"))
+}
+
+tasks.named("processResources") {
+    dependsOn(copyWebApp)
+}
+
 tasks.test {
     useJUnitPlatform()
 }

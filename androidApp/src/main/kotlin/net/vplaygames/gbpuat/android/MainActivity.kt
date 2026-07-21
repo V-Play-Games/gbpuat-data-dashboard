@@ -22,8 +22,8 @@ import net.vplaygames.gbpuat.android.navigation.AppNavigation
 import net.vplaygames.gbpuat.android.navigation.NavigationTab
 import net.vplaygames.gbpuat.android.navigation.ScreenKey
 import net.vplaygames.gbpuat.android.ui.components.common.FloatingIslandNavBar
-import net.vplaygames.gbpuat.android.ui.theme.FluidGradientBackground
-import net.vplaygames.gbpuat.android.ui.theme.GBPUATTheme
+import net.vplaygames.gbpuat.ui.theme.FluidGradientBackground
+import net.vplaygames.gbpuat.ui.theme.GBPUATTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

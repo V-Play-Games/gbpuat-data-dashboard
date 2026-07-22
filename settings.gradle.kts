@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PantnagarData2"
+rootProject.name = "gbpuat-data-dashboard"
 
 include(":shared")
 include(":server")

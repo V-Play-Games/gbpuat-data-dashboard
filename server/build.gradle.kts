@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -6,7 +7,7 @@ plugins {
     application
 }
 
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_21)
     }
@@ -43,8 +44,14 @@ application {
 }
 
 val copyWebApp = tasks.register<Copy>("copyWebApp") {
-    dependsOn(":webApp:wasmJsBrowserProductionWebpack")
-    from(project(":webApp").layout.buildDirectory.dir("kotlin-webpack/wasmJs/productionExecutable"))
+    val isDev = project.hasProperty("dev")
+    if (isDev) {
+        dependsOn(":webApp:wasmJsBrowserDevelopmentWebpack")
+        from(project(":webApp").layout.buildDirectory.dir("kotlin-webpack/wasmJs/developmentExecutable"))
+    } else {
+        dependsOn(":webApp:wasmJsBrowserProductionWebpack")
+        from(project(":webApp").layout.buildDirectory.dir("kotlin-webpack/wasmJs/productionExecutable"))
+    }
     from(project(":webApp").layout.buildDirectory.dir("processedResources/wasmJs/main"))
     into(layout.projectDirectory.dir("src/main/resources/static"))
 }

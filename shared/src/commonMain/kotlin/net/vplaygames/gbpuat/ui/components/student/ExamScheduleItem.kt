@@ -3,7 +3,6 @@ package net.vplaygames.gbpuat.ui.components.student
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,12 +33,7 @@ fun ExamScheduleItem(
     onNavigateToRoom: (String) -> Unit,
     onNavigateToFaculty: (String) -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
     val isComp = allocation.isCompartment
-
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
 
     val modifier = if (isComp) {
         Modifier.border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(20.dp))
@@ -86,7 +80,7 @@ fun ExamScheduleItem(
                     Text(
                         text = "Regular",
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -95,10 +89,10 @@ fun ExamScheduleItem(
                 text = allocation.courseName,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
@@ -109,26 +103,26 @@ fun ExamScheduleItem(
                     Text(
                         "Date & Time",
                         style = MaterialTheme.typography.labelLarge,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         allocation.date,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         allocation.slot.name,
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Room & Building",
                         style = MaterialTheme.typography.labelLarge,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -141,7 +135,7 @@ fun ExamScheduleItem(
                     Text(
                         allocation.building,
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -156,7 +150,7 @@ fun ExamScheduleItem(
                     Text(
                         text = "Invigilator: ",
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = invName,

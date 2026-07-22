@@ -22,10 +22,8 @@ val TextPrimaryDark = Color(0xFFF3F4F6)
 
 val Error = Color(0xFFEF4444)
 
-// Special semantic colors for the redesign
+// Special semantic colours for the redesign
 val GlowRed = Color(0xFFEF4444)
-val SurfaceGlass = Color(0xFF161616).copy(alpha = 0.55f)
-val SurfaceGlassLight = Color(0xFFFFFFFF).copy(alpha = 0.65f)
 val TextMutedDark = Color(0xFF9CA3AF)
 val TextMutedLight = Color(0xFF6B7280)
 val DividerSubtleDark = Color(0xFF2A2A2A)

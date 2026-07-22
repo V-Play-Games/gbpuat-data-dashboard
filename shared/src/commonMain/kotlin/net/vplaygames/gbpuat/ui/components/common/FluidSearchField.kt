@@ -2,7 +2,6 @@ package net.vplaygames.gbpuat.ui.components.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,12 +19,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,28 +36,24 @@ fun FluidSearchField(
     placeholder: String,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
-    val bgColor = if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.04f)
     val textStyle = LocalTextStyle.current.copy(
-        color = if (isDark) Color.White else Color.Black
+        color = MaterialTheme.colorScheme.onSurface
     )
-    val placeholderColor = if (isDark) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.4f)
-    val iconColor = if (isDark) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f)
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         textStyle = textStyle,
-        cursorBrush = SolidColor(if (isDark) Color.White else Color.Black),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
         singleLine = true,
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
             .clip(RoundedCornerShape(50))
-            .background(bgColor)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             .border(
                 1.dp,
-                if (isDark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.05f),
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
                 RoundedCornerShape(50)
             ),
         decorationBox = { innerTextField ->
@@ -71,7 +66,7 @@ fun FluidSearchField(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
-                    tint = iconColor,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -79,7 +74,7 @@ fun FluidSearchField(
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,
-                            color = placeholderColor,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = textStyle,
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1
@@ -95,7 +90,7 @@ fun FluidSearchField(
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = "Clear",
-                            tint = iconColor,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }

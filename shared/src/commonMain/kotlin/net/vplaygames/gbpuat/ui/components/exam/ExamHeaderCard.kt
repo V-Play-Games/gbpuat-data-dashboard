@@ -1,7 +1,6 @@
 package net.vplaygames.gbpuat.ui.components.exam
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.components.common.GlassCard
@@ -27,11 +25,6 @@ fun ExamHeaderCard(
     exam: Exam,
     onNavigateToCourse: (String) -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
-
     GlassCard {
         Column(
             modifier = Modifier
@@ -53,53 +46,53 @@ fun ExamHeaderCard(
                 Text(
                     text = exam.semester,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626),
+                    color = MaterialTheme.colorScheme.secondary,
                     fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "Exam Date",
                 style = MaterialTheme.typography.labelMedium,
-                color = textMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = exam.date,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Slot Time",
                 style = MaterialTheme.typography.labelMedium,
-                color = textMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = exam.slot.name,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "(${exam.slot.start} to ${exam.slot.end})",
                 style = MaterialTheme.typography.bodySmall,
-                color = textMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Academic Year",
                 style = MaterialTheme.typography.labelMedium,
-                color = textMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = exam.year,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

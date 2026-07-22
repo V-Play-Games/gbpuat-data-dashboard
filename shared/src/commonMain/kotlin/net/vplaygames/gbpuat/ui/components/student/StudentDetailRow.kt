@@ -1,7 +1,6 @@
 package net.vplaygames.gbpuat.ui.components.student
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -27,11 +25,6 @@ import net.vplaygames.gbpuat.ui.theme.GlowRed
 
 @Composable
 fun StudentDetailRow(label: String, value: String) {
-    val isDark = isSystemInDarkTheme()
-    val labelColor = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626)
-    val valueColor = if (isDark) Color.White else Color.Black
-    val dividerColor = if (isDark) Color(0xFF1E1E1E) else Color(0xFFF3F4F6)
-
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -52,18 +45,18 @@ fun StudentDetailRow(label: String, value: String) {
                     text = label,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = labelColor
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = valueColor,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f).padding(start = 16.dp)
             )
         }
-        HorizontalDivider(color = dividerColor, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
     }
 }

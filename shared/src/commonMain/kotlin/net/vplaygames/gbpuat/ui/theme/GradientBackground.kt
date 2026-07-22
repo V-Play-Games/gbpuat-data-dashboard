@@ -7,9 +7,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,13 +25,11 @@ fun FluidGradientBackground(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-
     // Base background colors and soft glows
-    val baseBgColor = if (isDark) BackgroundDark else Background
-    val glowColor1 = if (isDark) Color(0xFF990000).copy(alpha = 0.35f) else Color(0xFFFEE2E2).copy(alpha = 0.6f)
-    val glowColor2 = if (isDark) Color(0xFF450A0A).copy(alpha = 0.3f) else Color(0xFFFFECEC).copy(alpha = 0.5f)
-    val glowColor3 = if (isDark) Color(0xFF7F1D1D).copy(alpha = 0.2f) else Color(0xFFFAF2F0).copy(alpha = 0.4f)
+    val baseBgColor = MaterialTheme.colorScheme.background
+    val glowColor1 = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+    val glowColor2 = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+    val glowColor3 = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f)
 
     val infiniteTransition = rememberInfiniteTransition(label = "background_glow")
 

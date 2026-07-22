@@ -2,16 +2,7 @@ package net.vplaygames.gbpuat.ui.components.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.theme.GlowRed
@@ -42,15 +32,9 @@ fun AvatarRowCard(
     initial: String = "",
     subtitle: String? = null,
     description: String? = null,
-    titleColor: Color? = null,
     accentHeader: String? = null, // e.g. "Id" on top for CourseRow
     isGlassCard: Boolean = false
 ) {
-    val isDark = isSystemInDarkTheme()
-    val textPrimary = titleColor ?: (if (isDark) Color.White else Color.Black)
-    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-    val avatarBg = if (isDark) GlowRed.copy(alpha = 0.15f) else GlowRed.copy(alpha = 0.08f)
-
     val rowContent = @Composable {
         Row(
             modifier = Modifier
@@ -63,7 +47,7 @@ fun AvatarRowCard(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(avatarBg),
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -93,7 +77,7 @@ fun AvatarRowCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = textPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 if (subtitle != null) {
@@ -101,7 +85,7 @@ fun AvatarRowCard(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -110,7 +94,7 @@ fun AvatarRowCard(
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -118,7 +102,7 @@ fun AvatarRowCard(
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = "Details",
-                tint = textMuted
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

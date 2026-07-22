@@ -1,30 +1,18 @@
 package net.vplaygames.gbpuat.ui.components.college
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import net.vplaygames.gbpuat.ui.theme.GlowRed
 import net.vplaygames.gbpuat.api.CollegeDetail
+import net.vplaygames.gbpuat.ui.theme.GlowRed
 
 @Composable
 fun CollegeHeaderCard(detail: CollegeDetail) {
-    val isDark = isSystemInDarkTheme()
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -37,14 +25,14 @@ fun CollegeHeaderCard(detail: CollegeDetail) {
             color = GlowRed
         )
         Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(color = dividerColor, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "College Statistics",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = textPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
@@ -80,7 +68,7 @@ fun CollegeHeaderCard(detail: CollegeDetail) {
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(color = dividerColor, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
     }
 }
 

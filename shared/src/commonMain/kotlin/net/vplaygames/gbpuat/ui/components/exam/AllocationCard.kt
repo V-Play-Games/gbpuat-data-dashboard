@@ -3,7 +3,6 @@ package net.vplaygames.gbpuat.ui.components.exam
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,10 +44,6 @@ fun AllocationCard(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val totalStudents = allocation.studentIds.size + allocation.compartmentStudentIds.size
-    val isDark = isSystemInDarkTheme()
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
 
     GlassCard {
         Column(
@@ -65,7 +60,7 @@ fun AllocationCard(
                     Text(
                         text = "Room",
                         style = MaterialTheme.typography.labelMedium,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = allocation.roomId,
@@ -80,19 +75,19 @@ fun AllocationCard(
                     Text(
                         text = "Seated Students",
                         style = MaterialTheme.typography.labelMedium,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = totalStudents.toString(),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Invigilator info
@@ -103,7 +98,7 @@ fun AllocationCard(
                 Text(
                     text = "Invigilator: ",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = allocation.invigilator.replace("faculty_dr_", "Dr. ").replace("_", " ")
@@ -126,7 +121,7 @@ fun AllocationCard(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.1f)
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                 )
             ) {
                 Text(if (isExpanded) "Hide Student Seating List" else "View Student Seating List")
@@ -149,7 +144,7 @@ fun AllocationCard(
                             text = "Regular Candidates (${allocation.studentIds.size})",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isDark) Color(0xFFFCA5A5) else Color(0xFFEF4444),
+                            color = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                         StudentIdGrid(

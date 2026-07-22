@@ -46,7 +46,7 @@ The Android client features a modern, fluid visual layout built with Material 3:
 *   **Telegram-Style Floating Island Navigation Bar**: A scrolling, floating nav pill at the bottom of the screen.
     *   *Micro-animations*: Includes animated icon color highlights and dynamic label-sliding transitions using state animations.
     *   *Context-aware visibility*: Automatically slides off-screen via offset animations when deep-diving into detail pages to maximize viewing space while preserving scroll position inside the navigation bar.
-*   **Premium Visual Styles**: Incorporates custom glassmorphic panels (`GlassCard`, `SurfaceGlass`) and a premium gradient backdrop (`FluidGradientBackground`).
+*   **Premium Visual Styles**: Incorporates custom glassmorphic panels and a premium gradient backdrop (`FluidGradientBackground`).
 *   **Unified Global Search Panel**:
     *   *Debounced Typing*: Delays queries by `300ms` during active typing to throttle server requests.
     *   *Filter Chips*: Quick-toggle chips representing colleges, departments, faculty, rooms, courses, exams, and students.
@@ -62,7 +62,7 @@ The Android client features a modern, fluid visual layout built with Material 3:
     *   **Room Detail View**: Shows building location, seating capacity, and a complete chronological room schedule timeline.
     *   **Course, Department, and College Views**: Lists associated departments, courses, and lists of faculty members.
 *   **Navigation Architecture**: Utilizes Android Jetpack **Navigation 3** with type-safe route serialization using Kotlin Serialization.
-*   **User Feedback & Interactivity**: Custom screens feature animated loading shimmers (`ShimmerItem` & `ShimmerCardList`), clean empty-state cards, and action-oriented error states with built-in retry hooks.
+*   **User Feedback & Interactivity**: Custom screens feature animated loading shimmers, clean empty-state cards, and action-oriented error states with built-in retry hooks.
 
 ---
 

@@ -1,9 +1,5 @@
 package net.vplaygames.gbpuat.ui.components.common
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,14 +30,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import net.vplaygames.gbpuat.ui.theme.SurfaceGlass
-import net.vplaygames.gbpuat.ui.theme.SurfaceGlassLight
 
 /**
  * Generic scaffold for list screens.
  *
  * @param title         TopAppBar title text.
- * @param isLoading     Shows [ShimmerCardList] when true and [items] is empty.
+ * @param isLoading     Shows [Column] when true and [items] is empty.
  * @param error         Shows [ErrorState] when non-null.
  * @param items         Data list to render.
  * @param onRetry       Optional retry callback forwarded to [ErrorState].
@@ -70,8 +64,6 @@ fun <T> ListScreenScaffold(
     filterContent: @Composable (() -> Unit)? = null,
     itemContent: @Composable LazyItemScope.(T) -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -79,7 +71,7 @@ fun <T> ListScreenScaffold(
                 title = { Text(title, fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
-                    titleContentColor = if (isDark) Color.White else Color.Black
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         }
@@ -146,11 +138,18 @@ private fun <T> ListBody(
     onLoadMore: (() -> Unit)?,
     itemContent: @Composable LazyItemScope.(T) -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-
     when {
         isLoading && items.isEmpty() -> {
-            ShimmerCardList(count = shimmerCount)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                repeat(shimmerCount) {
+                    ShimmerSingleCard()
+                }
+            }
         }
 
         error != null -> {
@@ -167,7 +166,7 @@ private fun <T> ListBody(
             ) {
                 Text(
                     text = emptyMessage,
-                    color = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -218,20 +217,7 @@ private fun <T> ListBody(
 
 @Composable
 private fun ShimmerSingleCard() {
-    val isDark = isSystemInDarkTheme()
-    val bg = if (isDark) SurfaceGlass else SurfaceGlassLight
-    val borderStroke = BorderStroke(
-        1.dp,
-        if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(bg)
-            .border(borderStroke, RoundedCornerShape(20.dp))
-    ) {
+    GlassCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

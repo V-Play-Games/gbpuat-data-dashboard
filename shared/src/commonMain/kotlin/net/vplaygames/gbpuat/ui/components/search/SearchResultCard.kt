@@ -2,7 +2,6 @@ package net.vplaygames.gbpuat.ui.components.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.components.common.capitalizeCompat
@@ -41,7 +39,6 @@ fun SearchResultCard(
     result: SearchResult,
     onClick: () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
     val icon = when (result.type) {
         SearchResultType.STUDENT -> Icons.Default.People
         SearchResultType.EXAM -> Icons.Default.Event
@@ -51,11 +48,6 @@ fun SearchResultCard(
         SearchResultType.DEPARTMENT -> Icons.Default.CorporateFare
         SearchResultType.COLLEGE -> Icons.Default.Domain
     }
-
-    val typeLabel = result.type.name
-    val avatarBgColor = if (isDark) GlowRed.copy(alpha = 0.15f) else GlowRed.copy(alpha = 0.08f)
-    val iconTintColor = GlowRed
-    val textColor = if (isDark) Color.White else Color.Black
 
     Row(
         modifier = Modifier
@@ -69,13 +61,13 @@ fun SearchResultCard(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(avatarBgColor),
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = typeLabel,
-                tint = iconTintColor,
+                contentDescription = result.type.name,
+                tint = GlowRed,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -87,20 +79,20 @@ fun SearchResultCard(
                 text = result.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = textColor
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (!result.subtitle.isNullOrBlank()) {
                 Text(
                     text = result.subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         Text(
-            text = typeLabel.lowercase().capitalizeCompat(),
+            text = result.type.name.lowercase().capitalizeCompat(),
             style = MaterialTheme.typography.labelMedium,
-            color = if (isDark) Color(0xFFF87171) else Color(0xFFDC2626),
+            color = MaterialTheme.colorScheme.secondary,
             fontWeight = FontWeight.SemiBold
         )
     }

@@ -1,7 +1,6 @@
 package net.vplaygames.gbpuat.ui.components.faculty
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.vplaygames.gbpuat.ui.components.common.GlassCard
@@ -28,11 +26,6 @@ fun DutyTimelineItem(
     onNavigateToExam: (String) -> Unit,
     onNavigateToRoom: (String) -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val textMuted = if (isDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-    val dividerColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE5E7EB)
-
     GlassCard(
         onClick = { onNavigateToExam(duty.examId) }
     ) {
@@ -56,7 +49,7 @@ fun DutyTimelineItem(
                     text = "${duty.studentCount} Students",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = textMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
@@ -64,10 +57,10 @@ fun DutyTimelineItem(
                 text = duty.courseName,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = dividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
@@ -78,26 +71,26 @@ fun DutyTimelineItem(
                     Text(
                         "Date & Slot",
                         style = MaterialTheme.typography.labelLarge,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         duty.date,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         duty.slot.name,
                         style = MaterialTheme.typography.bodySmall,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Room Seating",
                         style = MaterialTheme.typography.labelLarge,
-                        color = textMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(

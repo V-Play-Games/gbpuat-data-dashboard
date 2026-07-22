@@ -38,7 +38,7 @@ fun GlobalSearchScreen(
         mutableStateOf(cachedResults ?: emptyList())
     }
     var isLoading by remember(cachedResults) {
-        mutableStateOf(!query.isBlank() && cachedResults == null)
+        mutableStateOf(query.isNotBlank() && cachedResults == null)
     }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -94,7 +94,7 @@ fun GlobalSearchScreen(
                         searchResults = searchResults + result
                         offset += result.size
                         hasMore = result.size == 50
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         // ignore
                     } finally {
                         isLoadingMore = false

@@ -24,5 +24,6 @@ jobs:
         with:
           pr-mode: false
         env:
+          QODANA_ENV: "-Dgradle.ide.support.future.agp.versions=true"
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_2082605337 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'
